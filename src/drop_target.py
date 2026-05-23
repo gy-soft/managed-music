@@ -4,6 +4,7 @@ from library_repo import add_flac_file, add_m3u_file
 def add_drop_target(box: Gtk.Box):
     # Create a new Label for the drag-and-drop area
     label = Gtk.Label(label="Drag and drop FLAC files here")
+    label.set_size_request(200, 200)
     
     # Create a DropTarget for files (URIs)
     drop_target = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)

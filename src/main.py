@@ -13,7 +13,6 @@ def on_activate(app):
 
     # Create a new Box to hold the drag-and-drop area and button
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-    box.set_size_request(200, 200)
     win.set_child(box)
 
     add_drop_target(box)

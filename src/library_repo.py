@@ -24,17 +24,22 @@ def add_flac_file(path: str, connection: Connection | None = None, cursor: Curso
     if connection is None or cursor is None:
         connection, cursor = _open_connection()
 
-    cursor.execute("SELECT MAX(id) FROM files")
-    max_id = cursor.fetchone()[0]
-    if max_id is None:
-        max_id = 0
-    new_id = max_id + 1
+    hash_path = hash(path)
 
-    cursor.execute("INSERT INTO files (id, url) VALUES (?, ?)", (new_id, path))
+    cursor.execute("SELECT Count(1) FROM files WHERE ID = ?", (hash_path,))
+    found = cursor.fetchone()[0] == 1
+    if found:
+        print(f"File already added: {path}")
+        return 0
+
+    cursor.execute("INSERT INTO files (id, url) VALUES (?, ?)", (hash_path, path))
 
     if terminate_at_end:
+        print(f"1 file added: {path}")
         connection.commit()
         connection.close()
+
+    return 1
 
 def add_m3u_file(path: str):
     conn, cur = _open_connection()
