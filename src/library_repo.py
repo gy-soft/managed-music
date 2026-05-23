@@ -3,7 +3,7 @@ import os
 import turso
 from turso import Connection, Cursor
 
-from paths import cleanup_path
+from paths import full_path
 
 DB_PATH = "./library.db"
 
@@ -46,7 +46,8 @@ def add_m3u_file(path: str):
 
     with open(path, "r", encoding="utf-8") as f:
         for inner_file in f:
-            add_flac_file(cleanup_path(inner_file), conn, cur)
+            file_path = full_path(path, inner_file)
+            add_flac_file(file_path, conn, cur)
 
     conn.commit()
     conn.close()
