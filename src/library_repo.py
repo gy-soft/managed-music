@@ -1,5 +1,6 @@
 import os
 
+from tags import extract_flac_tags
 import turso
 from turso import Connection, Cursor
 
@@ -13,7 +14,16 @@ def init_db():
     
     conn, cur = _open_connection()
 
-    cur.execute("CREATE TABLE files (id INTEGER PRIMARY KEY, url TEXT)")
+    cur.execute("CREATE TABLE input_files (" \
+    "id INTEGER PRIMARY KEY, " \
+    "artist TEXT, " \
+    "album TEXT, " \
+    "tracknumber TEXT, " \
+    "title TEXT, " \
+    "date TEXT, " \
+    "genre TEXT", \
+    "url TEXT" \
+    ")")
 
     conn.commit()
     conn.close()
@@ -26,13 +36,28 @@ def add_flac_file(path: str, connection: Connection | None = None, cursor: Curso
 
     hash_path = hash(path)
 
-    cursor.execute("SELECT Count(1) FROM files WHERE ID = ?", (hash_path,))
+    cursor.execute("SELECT Count(1) FROM input_files WHERE ID = ?", (hash_path,))
     found = cursor.fetchone()[0] == 1
     if found:
         print(f"File already added: {path}")
         return 0
 
-    cursor.execute("INSERT INTO files (id, url) VALUES (?, ?)", (hash_path, path))
+    tags = extract_flac_tags(path)
+    query = """
+INSERT INTO input_files (id, artist, album, tracknumber, title, date, genre, url) 
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+"""
+    valores = (
+        hash_path,
+        tags.artist,
+        tags.album,
+        tags.tracknumber,
+        tags.title,
+        tags.date,
+        tags.genre,
+        path
+    )
+    cursor.execute(query, valores)
 
     if terminate_at_end:
         print(f"1 file added: {path}")

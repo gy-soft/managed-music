@@ -1,4 +1,4 @@
-import os
+from pathlib import Path
 
 
 def cleanup_path(path: str):
@@ -6,5 +6,7 @@ def cleanup_path(path: str):
 
     return new_path
 
-def full_path(base_path: str, filename: str):
-    return os.path.join(base_path, cleanup_path(filename))
+def full_path(m3u: str, flac: str):
+    base_path = Path(m3u).parent
+    full = base_path.joinpath(cleanup_path(flac))
+    return str(full)
