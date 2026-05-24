@@ -1,6 +1,8 @@
 from gi.repository import Gtk, Gio, GObject
 from library_repo import get_all_files
 
+store: Gtk.ListStore = None
+
 class Song(GObject.Object):
     artist = GObject.Property(type=str)
     album = GObject.Property(type=str)
@@ -21,10 +23,7 @@ def add_column_view(box: Gtk.Box):
     store = Gio.ListStore(item_type=Song)
     
     # Cargamos los datos iniciales desde la DB
-    for row in get_all_files():
-        store.append(Song(
-            artist=row[0], album=row[1], title=row[2], 
-            tracknumber=int(row[3]), genre=row[4]))
+    refresh_store()
 
     # Configuramos el modelo de selección para el ColumnView
     selection = Gtk.SingleSelection(model=store)
@@ -67,3 +66,13 @@ def add_column_view(box: Gtk.Box):
     column_view.append_column(genre_col)
 
     box.append(column_view)
+
+def refresh_store():
+    # Refrescamos el almacén de datos (store)
+    store.clear()
+
+    # Cargamos los datos iniciales desde la DB
+    for row in get_all_files():
+        store.append(Song(
+            artist=row[0], album=row[1], title=row[2],
+            tracknumber=int(row[3]), genre=row[4]))
