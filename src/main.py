@@ -23,6 +23,8 @@ def on_activate(app):
     add_file_chooser(box1)
 
     box2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    paned.set_end_child(box2)
+
     add_column_view(box2)
 
     win.present()
