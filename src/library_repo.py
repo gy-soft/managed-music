@@ -94,9 +94,46 @@ FROM input_files
 
     return rows
 
-"""
+def get_all_artist():
+    conn, cur = _open_connection()
+    
+    query = """
+SELECT artist
+FROM input_files
 """
 
+    cur.execute(query)
+    rows = cur.fetchall()
+
+    conn.close()
+
+    return rows
+
+def get_albums(artist: str | None = None):
+    conn, cur = _open_connection()
+
+    if artist:
+        query = """
+SELECT DISTINCT album
+FROM input_files
+WHERE artist = ?
+"""
+        cur.execute(query, (artist,))
+    else:
+        query = """
+SELECT DISTINCT album
+FROM input_files
+"""
+        cur.execute(query)
+
+    rows = cur.fetchall()
+
+    cur.execute(query)
+    rows = cur.fetchall()
+
+    conn.close()
+
+    return rows
 
 def _open_connection() -> tuple[Connection, Cursor]:
     connection = turso.connect("./library.db")
