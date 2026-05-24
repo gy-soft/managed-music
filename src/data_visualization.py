@@ -5,12 +5,16 @@ class Song(GObject.Object):
     artist = GObject.Property(type=str)
     album = GObject.Property(type=str)
     title = GObject.Property(type=str)
+    tracknumber = GObject.Property(type=int)
+    genre = GObject.Property(type=str)
 
-    def __init__(self, artist, album, title):
+    def __init__(self, artist, album, title, tracknumber, genre):
         super().__init__()
         self.artist = artist
         self.album = album
         self.title = title
+        self.tracknumber = tracknumber
+        self.genre = genre
 
 def add_column_view(box: Gtk.Box):
     # Creamos el almacén de datos (model)
@@ -18,7 +22,9 @@ def add_column_view(box: Gtk.Box):
     
     # Cargamos los datos iniciales desde la DB
     for row in get_all_files():
-        store.append(Song(artist=row[0], album=row[1], title=row[2]))
+        store.append(Song(
+            artist=row[0], album=row[1], title=row[2], 
+            tracknumber=int(row[3]), genre=row[4]))
 
     # Configuramos el modelo de selección para el ColumnView
     selection = Gtk.SingleSelection(model=store)
@@ -40,6 +46,10 @@ def add_column_view(box: Gtk.Box):
         factory.connect("bind", on_bind)
         return factory
 
+    trackno_col = Gtk.ColumnViewColumn.new("#", create_factory("tracknumber"))
+    trackno_col.set_resizable(True)
+    column_view.append_column(trackno_col)
+
     artist_col = Gtk.ColumnViewColumn.new("Artist", create_factory("artist"))
     artist_col.set_resizable(True)
     column_view.append_column(artist_col)
@@ -51,5 +61,9 @@ def add_column_view(box: Gtk.Box):
     title_col = Gtk.ColumnViewColumn.new("Title", create_factory("title"))
     title_col.set_resizable(True)
     column_view.append_column(title_col)
+
+    genre_col = Gtk.ColumnViewColumn.new("Genre", create_factory("genre"))
+    genre_col.set_resizable(True)
+    column_view.append_column(genre_col)
 
     box.append(column_view)
