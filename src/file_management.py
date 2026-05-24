@@ -3,7 +3,7 @@ from library_repo import add_flac_file, add_m3u_file
 
 def add_drop_target(box: Gtk.Box):
     # Create a new Label for the drag-and-drop area
-    label = Gtk.Label(label="Drag and drop FLAC files here")
+    label = Gtk.Label(label="Drag and drop files here")
     label.set_size_request(200, 200)
     
     # Create a DropTarget for files (URIs)
@@ -26,14 +26,18 @@ def add_file_chooser(box: Gtk.Box):
 def choose_file():
     dialog = Gtk.FileChooserDialog(title="Select a File",
                                    action=Gtk.FileChooserAction.OPEN)
-    dialog.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL,
-                      Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
+    dialog.add_buttons("_Cancel", Gtk.ResponseType.CANCEL,
+                      "_Open", Gtk.ResponseType.OK)
 
-    response = dialog.run()
-    if response == Gtk.ResponseType.OK:
-        file = dialog.get_file()
-        if file:
-            handle_file(file)
+    def on_response(dialog, response_id):
+        if response_id == Gtk.ResponseType.OK:
+            file = dialog.get_file()
+            if file:
+                handle_file(file)
+        dialog.destroy()
+
+    dialog.connect("response", on_response)
+    dialog.show()
 
 def handle_file(file: Gio.File):
     file_path = file.get_path()

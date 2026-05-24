@@ -1,4 +1,5 @@
 import sys
+from data_visualization import add_column_view
 import gi
 from library_repo import init_db
 gi.require_version('Gtk', '4.0')
@@ -11,12 +12,18 @@ def on_activate(app):
     init_db()
     win = Gtk.ApplicationWindow(application=app)
 
-    # Create a new Box to hold the drag-and-drop area and button
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-    win.set_child(box)
+    paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
+    win.set_child(paned)
 
-    add_drop_target(box)
-    add_file_chooser(box)
+    # Create a new Box to hold the drag-and-drop area and button
+    box1 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    paned.set_start_child(box1)
+
+    add_drop_target(box1)
+    add_file_chooser(box1)
+
+    box2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    add_column_view(box2)
 
     win.present()
     
