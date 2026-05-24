@@ -4,7 +4,7 @@ from library_repo import init_db
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk
 
-from drop_target import add_drop_target
+from drop_target import add_drop_target, add_file_chooser
 
 
 def on_activate(app):
@@ -16,10 +16,7 @@ def on_activate(app):
     win.set_child(box)
 
     add_drop_target(box)
-
-    btn = Gtk.Button(label="Hello World")
-    btn.connect("clicked", lambda x: win.close())
-    box.append(btn)
+    add_file_chooser(box)
 
     win.present()
     

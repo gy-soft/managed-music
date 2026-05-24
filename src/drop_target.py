@@ -15,13 +15,35 @@ def add_drop_target(box: Gtk.Box):
 
 def on_drop(target, value, x, y):
     if isinstance(value, Gio.File):
-        path = value.get_path()
-        if path:
-            print(f"File dropped: {path}")
-            if path.lower().endswith('.flac'):
-                add_flac_file(path)
-            if path.lower().endswith('.m3u'):
-                add_m3u_file(path)
-            
-            return True
+        return handle_file(value)
+    return False
+
+def add_file_chooser(box: Gtk.Box):
+    btn = Gtk.Button(label="Add File...")
+    btn.connect("clicked", lambda _: choose_file())
+    box.append(btn)
+
+def choose_file():
+    dialog = Gtk.FileChooserDialog(title="Select a File",
+                                   action=Gtk.FileChooserAction.OPEN)
+    dialog.add_buttons(Gtk.STOCK_CANCEL, Gtk.ResponseType.CANCEL,
+                      Gtk.STOCK_OPEN, Gtk.ResponseType.OK)
+
+    response = dialog.run()
+    if response == Gtk.ResponseType.OK:
+        file = dialog.get_file()
+        if file:
+            handle_file(file)
+
+def handle_file(file: Gio.File):
+    file_path = file.get_path()
+
+    if file_path:
+        print(f"File chosen: {file_path}")
+        if file_path.lower().endswith('.flac'):
+            add_flac_file(file_path)
+        if file_path.lower().endswith('.m3u'):
+            add_m3u_file(file_path)
+        
+        return True
     return False
