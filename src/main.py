@@ -1,10 +1,10 @@
 import sys
-from data_visualization import add_column_view
 import gi
-from library_repo import init_db
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk
 
+from library_repo import init_db
+from data_visualization import add_column_view
 from file_management import add_drop_target, add_file_chooser
 
 
