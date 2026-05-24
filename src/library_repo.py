@@ -14,16 +14,19 @@ def init_db():
     
     conn, cur = _open_connection()
 
-    cur.execute("CREATE TABLE input_files (" \
-    "id INTEGER PRIMARY KEY, " \
-    "artist TEXT, " \
-    "album TEXT, " \
-    "tracknumber TEXT, " \
-    "title TEXT, " \
-    "date TEXT, " \
-    "genre TEXT", \
-    "url TEXT" \
-    ")")
+    query = """
+CREATE TABLE IF NOT EXISTS input_files (
+    id INTEGER PRIMARY KEY, 
+    artist TEXT, 
+    album TEXT, 
+    tracknumber TEXT, 
+    title TEXT, 
+    date TEXT, 
+    genre TEXT, 
+    url TEXT
+)
+"""
+    cur.execute(query)
 
     conn.commit()
     conn.close()

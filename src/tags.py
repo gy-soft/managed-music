@@ -56,16 +56,24 @@ class Tags:
     def tracknumber(self, value):
         self._tracknumber = value
 
+def extract_tag(audio: FLAC, tag_name: str):
+    value = audio.get(tag_name, "")
+    
+    if isinstance(value, list):
+        value = value[0] if value else ""
+
+    return str(value).strip()
+
 def extract_flac_tags(path: str):
     audio = FLAC(path)
 
     metadata = {
-        "title": audio.get("TITLE", ""),
-        "artist": audio.get("ARTIST", ""),
-        "album": audio.get("ALBUM", ""),
-        "tracknumber": audio.get("TRACKNUMBER", ""),
-        "date": audio.get("DATE", ""),
-        "genre": audio.get("GENRE", "")
+        "title": extract_tag(audio, "TITLE"),
+        "artist": extract_tag(audio, "ARTIST"),
+        "album": extract_tag(audio, "ALBUM"),
+        "tracknumber": extract_tag(audio, "TRACKNUMBER"),
+        "date": extract_tag(audio, "DATE"),
+        "genre": extract_tag(audio, "GENRE")
     }
 
     tags = Tags(**metadata)
