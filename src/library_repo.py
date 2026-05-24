@@ -80,6 +80,23 @@ def add_m3u_file(path: str):
     conn.commit()
     conn.close()
 
+def get_all_files():
+    conn, cur = _open_connection()
+
+    query = """
+SELECT artist, album, title FROM input_files
+"""
+    cur.execute(query)
+    rows = cur.fetchall()
+
+    conn.close()
+
+    return rows
+
+"""
+"""
+
+
 def _open_connection() -> tuple[Connection, Cursor]:
     connection = turso.connect("./library.db")
     cursor = connection.cursor()
