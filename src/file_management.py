@@ -20,24 +20,22 @@ def on_drop(target, value, x, y):
 
 def add_file_chooser(box: Gtk.Box):
     btn = Gtk.Button(label="Add File...")
-    btn.connect("clicked", lambda _: choose_file())
+    btn.connect("clicked", lambda b: choose_file(b.get_root()))
     box.append(btn)
 
-def choose_file():
-    dialog = Gtk.FileChooserDialog(title="Select a File",
-                                   action=Gtk.FileChooserAction.OPEN)
-    dialog.add_buttons("_Cancel", Gtk.ResponseType.CANCEL,
-                      "_Open", Gtk.ResponseType.OK)
+def choose_file(parent_window):
+    dialog = Gtk.FileDialog(title="Select a File")
 
-    def on_response(dialog, response_id):
-        if response_id == Gtk.ResponseType.OK:
-            file = dialog.get_file()
+    def on_open_finished(dialog, result):
+        try:
+            file = dialog.open_finish(result)
             if file:
                 handle_file(file)
-        dialog.destroy()
+        except Exception:
+            # Se lanza una excepción si el usuario cancela la selección
+            pass
 
-    dialog.connect("response", on_response)
-    dialog.show()
+    dialog.open(parent_window, None, on_open_finished)
 
 def handle_file(file: Gio.File):
     file_path = file.get_path()
