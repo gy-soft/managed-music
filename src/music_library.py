@@ -97,7 +97,10 @@ class MusicLibrary(GObject.Object):
         genre_col.set_resizable(True)
         column_view.append_column(genre_col)
 
-        self.box.append(column_view)
+        scrolled_window = Gtk.ScrolledWindow()
+        scrolled_window.set_child(column_view)
+        scrolled_window.set_vexpand(True)
+        self.box.append(scrolled_window)
 
     # --- LÓGICA DE MATCH PARA EL FILTRO ---
     def match_song(self, item):
