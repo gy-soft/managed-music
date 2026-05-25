@@ -98,8 +98,9 @@ def get_all_artist():
     conn, cur = _open_connection()
     
     query = """
-SELECT artist
+SELECT DISTINCT artist
 FROM input_files
+ORDER BY album COLLATE NOCASE
 """
 
     cur.execute(query)
@@ -107,33 +108,39 @@ FROM input_files
 
     conn.close()
 
-    return rows
+    artistas_limpios = [row[0] for row in rows if row[0]]
+
+    return artistas_limpios
 
 def get_albums(artist: str | None = None):
     conn, cur = _open_connection()
 
     if artist:
         query = """
-SELECT DISTINCT album
-FROM input_files
-WHERE artist = ?
-"""
+        SELECT DISTINCT album
+        FROM input_files
+        WHERE artist = ?
+        ORDER BY album COLLATE NOCASE
+        """
         cur.execute(query, (artist,))
     else:
         query = """
-SELECT DISTINCT album
-FROM input_files
-"""
+        SELECT DISTINCT album
+        FROM input_files
+        ORDER BY album COLLATE NOCASE
+        """
         cur.execute(query)
 
+    # Obtenemos los resultados (ej. [('After Hours',), ('Starboy',)])
     rows = cur.fetchall()
-
-    cur.execute(query)
-    rows = cur.fetchall()
-
+    
     conn.close()
 
-    return rows
+    # Convertimos la lista de tuplas en una lista simple de strings, 
+    # filtrando por si acaso hay algún álbum vacío (None o "")
+    albums_limpios = [row[0] for row in rows if row[0]]
+
+    return albums_limpios
 
 def _open_connection() -> tuple[Connection, Cursor]:
     connection = turso.connect("./library.db")
