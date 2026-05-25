@@ -25,7 +25,7 @@ def on_activate(app):
     box2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     paned.set_end_child(box2)
 
-    MusicLibrary(box2)
+    music_library = MusicLibrary(box2)
 
     win.present()
     

@@ -2,7 +2,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk, Gio, GObject
 
-from library_repo import get_albums, get_all_files
+from library_repo import get_albums, get_all_artist, get_all_files
 
 class Song(GObject.Object):
     artist = GObject.Property(type=str)
@@ -140,10 +140,15 @@ class MusicLibrary(GObject.Object):
         for row in get_all_files():
             song = Song(artist=row[0], album=row[1], title=row[2], tracknumber=int(row[3]), genre=row[4])
             self.store.append(song)
-            artists.add(song.artist)
 
         # Poblar el dropdown de artistas
-        self.artist_strings.splice(0, self.artist_strings.get_n_items(), ["Todos"] + sorted(list(artists)))
+        artists = get_all_artist()
+        self.artist_strings.splice(
+            0,
+            self.artist_strings.get_n_items(),
+            ["Todos"] + sorted(list(artists))
+        )
+        
         self.update_album_dropdown()
 
     def update_album_dropdown(self):
