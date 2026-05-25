@@ -37,20 +37,42 @@ class MusicLibrary(GObject.Object):
         self.refresh_store()
 
     def setup_ui(self):
-        # --- CONTROLES DE FILTRADO (DROPDOWNS) ---
+        # --- CONTROLES DE FILTRADO (LISTBOXES CON SCROLL) ---
         filter_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        filter_box.set_margin_bottom(10)
+
+        def create_list_row(item):
+            return Gtk.Label(label=item.get_string(), xalign=0, margin_start=6, margin_end=6)
+
+        # Panel de Artistas
+        artist_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        artist_vbox.set_hexpand(True)
+        artist_vbox.append(Gtk.Label(label="Artista:", xalign=0))
+
+        self.artist_listbox = Gtk.ListBox()
+        self.artist_listbox.bind_model(self.artist_strings, create_list_row)
+        self.artist_listbox.connect("row-selected", self.on_artist_selected)
         
-        self.artist_dropdown = Gtk.DropDown(model=self.artist_strings)
-        self.artist_dropdown.connect("notify::selected-item", self.on_artist_selected)
+        artist_scroll = Gtk.ScrolledWindow(min_content_height=150, vexpand=False)
+        artist_scroll.set_child(self.artist_listbox)
+        artist_vbox.append(artist_scroll)
+
+        # Panel de Álbumes
+        album_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        album_vbox.set_hexpand(True)
+        album_vbox.append(Gtk.Label(label="Álbum:", xalign=0))
+
+        self.album_listbox = Gtk.ListBox()
+        self.album_listbox.bind_model(self.album_strings, create_list_row)
+        self.album_listbox.connect("row-selected", self.on_album_selected)
         
-        self.album_dropdown = Gtk.DropDown(model=self.album_strings)
-        self.album_dropdown.connect("notify::selected-item", self.on_album_selected)
-        
-        filter_box.append(Gtk.Label(label="Artista:"))
-        filter_box.append(self.artist_dropdown)
-        filter_box.append(Gtk.Label(label="Álbum:"))
-        filter_box.append(self.album_dropdown)
-        
+        album_scroll = Gtk.ScrolledWindow(min_content_height=150, vexpand=False)
+        album_scroll.set_child(self.album_listbox)
+        album_vbox.append(album_scroll)
+
+        filter_box.append(artist_vbox)
+        filter_box.append(album_vbox)
+
         self.box.append(filter_box)
 
         # --- CONFIGURACIÓN DEL FILTRO GTK4 ---
@@ -111,23 +133,29 @@ class MusicLibrary(GObject.Object):
             return False
         return True
 
-    # --- EVENTOS DE LOS DROPDOWNS ---
-    def on_artist_selected(self, dropdown, pspec):
-        selected = dropdown.get_selected_item()
+    # --- EVENTOS DE LOS LISTBOXES ---
+    def on_artist_selected(self, listbox, row):
+        if row is None:
+            return
+        selected = self.artist_strings.get_item(row.get_index())
         self.current_artist = selected.get_string() if selected else "Todos"
         
         # 1. Al cambiar artista, actualizamos la lista de álbumes
-        self.update_album_dropdown()
+        self.update_album_list()
         
         # 2. Reiniciamos el álbum seleccionado a "Todos"
         self.current_album = "Todos"
-        self.album_dropdown.set_selected(0) # 0 asumiendo que "Todos" es el primer item
+        first_row = self.album_listbox.get_row_at_index(0)
+        if first_row:
+            self.album_listbox.select_row(first_row)
         
         # 3. Notificamos al filtro que debe reevaluar todo
         self.song_filter.changed(Gtk.FilterChange.DIFFERENT)
 
-    def on_album_selected(self, dropdown, pspec):
-        selected = dropdown.get_selected_item()
+    def on_album_selected(self, listbox, row):
+        if row is None:
+            return
+        selected = self.album_strings.get_item(row.get_index())
         self.current_album = selected.get_string() if selected else "Todos"
         
         # Solo necesitamos reevaluar el filtro
@@ -152,9 +180,14 @@ class MusicLibrary(GObject.Object):
             ["Todos"] + sorted(list(artists))
         )
         
-        self.update_album_dropdown()
+        # Seleccionamos el primer elemento por defecto
+        first_row = self.artist_listbox.get_row_at_index(0)
+        if first_row:
+            self.artist_listbox.select_row(first_row)
+        
+        self.update_album_list()
 
-    def update_album_dropdown(self):
+    def update_album_list(self):
         # 1. Determinamos el parámetro a enviar a la BD
         # Si está seleccionado "Todos", enviamos None para que traiga toda la biblioteca
         param_artist = None if self.current_artist == "Todos" else self.current_artist
@@ -169,3 +202,8 @@ class MusicLibrary(GObject.Object):
             self.album_strings.get_n_items(), 
             ["Todos"] + albums
         )
+
+        # Seleccionamos el primer elemento por defecto
+        first_row = self.album_listbox.get_row_at_index(0)
+        if first_row:
+            self.album_listbox.select_row(first_row)

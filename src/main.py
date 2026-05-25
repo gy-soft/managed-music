@@ -5,7 +5,7 @@ from gi.repository import Gtk
 
 from library_repo import init_db
 from music_library import MusicLibrary
-from file_management import add_drop_target, add_file_chooser
+from file_management import FileManager
 
 
 def on_activate(app):
@@ -19,8 +19,7 @@ def on_activate(app):
     box1 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     paned.set_start_child(box1)
 
-    add_drop_target(box1)
-    add_file_chooser(box1)
+    file_manager = FileManager(box1)
 
     box2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     paned.set_end_child(box2)
