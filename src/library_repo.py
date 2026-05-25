@@ -86,6 +86,7 @@ def get_all_files():
     query = """
 SELECT artist, album, title, tracknumber, genre
 FROM input_files
+ORDER BY artist, album, tracknumber COLLATE NOCASE
 """
     cur.execute(query)
     rows = cur.fetchall()

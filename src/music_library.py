@@ -8,7 +8,7 @@ class Song(GObject.Object):
     artist = GObject.Property(type=str)
     album = GObject.Property(type=str)
     title = GObject.Property(type=str)
-    tracknumber = GObject.Property(type=int)
+    tracknumber = GObject.Property(type=str)
     genre = GObject.Property(type=str)
 
     def __init__(self, artist, album, title, tracknumber, genre):
@@ -138,7 +138,7 @@ class MusicLibrary(GObject.Object):
         artists = set()
         
         for row in get_all_files():
-            song = Song(artist=row[0], album=row[1], title=row[2], tracknumber=int(row[3]), genre=row[4])
+            song = Song(artist=row[0], album=row[1], title=row[2], tracknumber=row[3], genre=row[4])
             self.store.append(song)
 
         # Poblar el dropdown de artistas
