@@ -84,7 +84,7 @@ def get_all_files():
     conn, cur = _open_connection()
 
     query = """
-SELECT artist, album, title, tracknumber, genre
+SELECT id, artist, album, title, tracknumber, genre
 FROM input_files
 ORDER BY artist, album, tracknumber COLLATE NOCASE
 """
@@ -142,6 +142,21 @@ def get_albums(artist: str | None = None):
     albums_limpios = [row[0] for row in rows if row[0]]
 
     return albums_limpios
+
+def get_url(id: int):
+    conn, cur = _open_connection()
+
+    query = """
+    SELECT url
+    FROM input_files
+    WHERE id = ?
+    """
+    cur.execute(query, (id,))
+    url = cur.fetchone()[0]
+
+    conn.close()
+
+    return url
 
 def _open_connection() -> tuple[Connection, Cursor]:
     connection = turso.connect("./library.db")

@@ -2,17 +2,19 @@ import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk, Gio, GObject
 
-from library_repo import get_albums, get_all_artist, get_all_files
+from library_repo import get_albums, get_all_artist, get_all_files, get_url
 
 class Song(GObject.Object):
+    id = GObject.Property(type=GObject.TYPE_INT64)  # type: ignore
     artist = GObject.Property(type=str)
     album = GObject.Property(type=str)
     title = GObject.Property(type=str)
     tracknumber = GObject.Property(type=str)
     genre = GObject.Property(type=str)
 
-    def __init__(self, artist, album, title, tracknumber, genre):
+    def __init__(self, id, artist, album, title, tracknumber, genre):
         super().__init__()
+        self.id = id
         self.artist = artist
         self.album = album
         self.title = title
@@ -122,6 +124,9 @@ class MusicLibrary(GObject.Object):
         genre_col.set_fixed_width(150)
         column_view.append_column(genre_col)
 
+        # Usar el señal 'activate' que maneja doble-click y la tecla Enter
+        column_view.connect("activate", self.on_row_activated)
+
         scrolled_window = Gtk.ScrolledWindow()
         scrolled_window.set_size_request(600, 400)
         scrolled_window.set_child(column_view)
@@ -165,6 +170,16 @@ class MusicLibrary(GObject.Object):
         # Solo necesitamos reevaluar el filtro
         self.song_filter.changed(Gtk.FilterChange.DIFFERENT)
 
+    def on_row_activated(self, column_view, position):
+        # Obtenemos el item directamente por su posición en el modelo
+        selection = column_view.get_model()
+        item = selection.get_item(position)
+        if item:
+            # Obtenemos la URL/ruta y abrimos con el reproductor del sistema
+            url = get_url(item.id)
+            file = Gio.File.new_for_path(url)
+            Gio.AppInfo.launch_default_for_uri(file.get_uri(), None)
+
     # --- CARGA Y ACTUALIZACIÓN DE DATOS ---
     def refresh_store(self):
         self.store.remove_all()
@@ -173,7 +188,7 @@ class MusicLibrary(GObject.Object):
         artists = set()
         
         for row in get_all_files():
-            song = Song(artist=row[0], album=row[1], title=row[2], tracknumber=row[3], genre=row[4])
+            song = Song(id=row[0], artist=row[1], album=row[2], title=row[3], tracknumber=row[4], genre=row[5])
             self.store.append(song)
 
         # Poblar el dropdown de artistas
