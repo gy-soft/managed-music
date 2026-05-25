@@ -4,7 +4,7 @@ gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk
 
 from library_repo import init_db
-from data_visualization import add_column_view
+from music_library import MusicLibrary
 from file_management import add_drop_target, add_file_chooser
 
 
@@ -25,7 +25,7 @@ def on_activate(app):
     box2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     paned.set_end_child(box2)
 
-    add_column_view(box2)
+    MusicLibrary(box2)
 
     win.present()
     
