@@ -2,9 +2,10 @@ from gi.repository import Gtk, Gdk, Gio, GObject
 from library_repo import add_flac_file, add_m3u_file
 
 class FileManager(GObject.Object):
-    def __init__(self, box: Gtk.Box):
+    def __init__(self, box: Gtk.Box, library=None):
         super().__init__()
         self.box = box
+        self.library = library
         self.setup_ui()
 
     def setup_ui(self):
@@ -52,5 +53,9 @@ class FileManager(GObject.Object):
                 add_flac_file(file_path)
             elif file_path.lower().endswith('.m3u'):
                 add_m3u_file(file_path)
+
+            if self.library:
+                self.library.refresh_store()
+
             return True
         return False

@@ -9,7 +9,6 @@ from file_management import FileManager
 
 
 def on_activate(app):
-    init_db()
     win = Gtk.ApplicationWindow(application=app)
 
     paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
@@ -19,12 +18,11 @@ def on_activate(app):
     box1 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     paned.set_start_child(box1)
 
-    file_manager = FileManager(box1)
-
     box2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     paned.set_end_child(box2)
 
     music_library = MusicLibrary(box2)
+    file_manager = FileManager(box1, library=music_library)
 
     win.present()
     

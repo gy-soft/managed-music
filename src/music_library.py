@@ -105,6 +105,7 @@ class MusicLibrary(GObject.Object):
 
         artist_col = Gtk.ColumnViewColumn.new("Artist", create_factory("artist"))
         artist_col.set_resizable(True)
+        artist_col.set_fixed_width(150)
         column_view.append_column(artist_col)
 
         album_col = Gtk.ColumnViewColumn.new("Album", create_factory("album"))
@@ -113,13 +114,16 @@ class MusicLibrary(GObject.Object):
 
         title_col = Gtk.ColumnViewColumn.new("Title", create_factory("title"))
         title_col.set_resizable(True)
+        title_col.set_fixed_width(150)
         column_view.append_column(title_col)
 
         genre_col = Gtk.ColumnViewColumn.new("Genre", create_factory("genre"))
         genre_col.set_resizable(True)
+        genre_col.set_fixed_width(150)
         column_view.append_column(genre_col)
 
         scrolled_window = Gtk.ScrolledWindow()
+        scrolled_window.set_size_request(600, 400)
         scrolled_window.set_child(column_view)
         scrolled_window.set_vexpand(True)
         self.box.append(scrolled_window)
