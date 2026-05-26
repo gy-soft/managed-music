@@ -22,7 +22,10 @@ def on_activate(app):
     paned.set_end_child(box2)
 
     music_library = MusicLibrary(box2)
-    file_manager = FileManager(box1, library=music_library)
+    file_manager = FileManager(box1)
+
+    # Conectamos los componentes de forma desacoplada
+    file_manager.connect("files-changed", lambda _: music_library.refresh_store())
 
     win.present()
     

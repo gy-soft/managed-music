@@ -2,10 +2,14 @@ from gi.repository import Gtk, Gdk, Gio, GObject
 from library_repo import add_flac_file, add_m3u_file
 
 class FileManager(GObject.Object):
-    def __init__(self, box: Gtk.Box, library=None):
+    # Definimos una señal para avisar que la base de datos ha cambiado
+    __gsignals__ = {
+        'files-changed': (GObject.SignalFlags.RUN_FIRST, None, ()),
+    }
+
+    def __init__(self, box: Gtk.Box):
         super().__init__()
         self.box = box
-        self.library = library
         self.setup_ui()
 
     def setup_ui(self):
@@ -54,8 +58,8 @@ class FileManager(GObject.Object):
             elif file_path.lower().endswith('.m3u'):
                 add_m3u_file(file_path)
 
-            if self.library:
-                self.library.refresh_store()
+            # Emitimos la señal en lugar de llamar directamente a la librería
+            self.emit("files-changed")
 
             return True
         return False

@@ -3,23 +3,7 @@ gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk, Gio, GObject
 
 from library_repo import get_albums, get_all_artist, get_all_files, get_url
-
-class Song(GObject.Object):
-    id = GObject.Property(type=GObject.TYPE_INT64)  # type: ignore
-    artist = GObject.Property(type=str)
-    album = GObject.Property(type=str)
-    title = GObject.Property(type=str)
-    tracknumber = GObject.Property(type=str)
-    genre = GObject.Property(type=str)
-
-    def __init__(self, id, artist, album, title, tracknumber, genre):
-        super().__init__()
-        self.id = id
-        self.artist = artist
-        self.album = album
-        self.title = title
-        self.tracknumber = tracknumber
-        self.genre = genre
+from models import Song
 
 class MusicLibrary(GObject.Object):
     def __init__(self, box: Gtk.Box):
