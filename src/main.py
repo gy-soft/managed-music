@@ -9,7 +9,9 @@ from file_management import FileManager
 
 
 def on_activate(app):
+    init_db()
     win = Gtk.ApplicationWindow(application=app)
+    win.set_title("Music Library")
 
     paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
     win.set_child(paned)

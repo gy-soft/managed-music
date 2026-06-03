@@ -1,5 +1,6 @@
 import os
 
+from utils.music import get_sample_rate
 from utils.tags import extract_flac_tags
 import turso
 from turso import Connection, Cursor
@@ -17,15 +18,24 @@ def init_db():
     query = """
 CREATE TABLE IF NOT EXISTS input_files (
     id INTEGER PRIMARY KEY, 
+    url TEXT,
+    sample_rate INTEGER
+)
+"""
+    cur.execute(query)
+
+    query = """
+CREATE TABLE IF NOT EXISTS output_files (
+    id INTEGER PRIMARY KEY,
     artist TEXT, 
     album TEXT, 
     tracknumber TEXT, 
     title TEXT, 
     date TEXT, 
-    genre TEXT, 
-    url TEXT
+    genre TEXT
 )
 """
+
     cur.execute(query)
 
     conn.commit()
@@ -45,11 +55,26 @@ def add_flac_file(path: str, connection: Connection | None = None, cursor: Curso
         print(f"File already added: {path}")
         return 0
 
-    tags = extract_flac_tags(path)
+    sample_rate = get_sample_rate(path)
+
     query = """
-INSERT INTO input_files (id, artist, album, tracknumber, title, date, genre, url) 
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO input_files (id, url, sample_rate)
+VALUES (?, ?, ?)
 """
+    valores = (
+        hash_path,
+        path,
+        sample_rate
+    )
+    cursor.execute(query, valores)
+
+    tags = extract_flac_tags(path)
+
+    query = """
+INSERT INTO output_files (id, artist, album, tracknumber, title, date, genre)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+"""
+
     valores = (
         hash_path,
         tags.artist,
@@ -57,10 +82,10 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         tags.tracknumber,
         tags.title,
         tags.date,
-        tags.genre,
-        path
+        tags.genre
     )
     cursor.execute(query, valores)
+
 
     if terminate_at_end:
         print(f"1 file added: {path}")
@@ -85,7 +110,7 @@ def get_all_files():
 
     query = """
 SELECT id, artist, album, title, tracknumber, genre
-FROM input_files
+FROM output_files
 ORDER BY artist, album, tracknumber COLLATE NOCASE
 """
     cur.execute(query)
@@ -100,7 +125,7 @@ def get_all_artist():
     
     query = """
 SELECT DISTINCT artist
-FROM input_files
+FROM output_files
 ORDER BY album COLLATE NOCASE
 """
 
@@ -119,7 +144,7 @@ def get_albums(artist: str | None = None):
     if artist:
         query = """
         SELECT DISTINCT album
-        FROM input_files
+        FROM output_files
         WHERE artist = ?
         ORDER BY album COLLATE NOCASE
         """
@@ -127,7 +152,7 @@ def get_albums(artist: str | None = None):
     else:
         query = """
         SELECT DISTINCT album
-        FROM input_files
+        FROM output_files
         ORDER BY album COLLATE NOCASE
         """
         cur.execute(query)

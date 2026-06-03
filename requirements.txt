@@ -3,3 +3,4 @@ PyGObject-stubs
 
 pyturso
 mutagen
+ffmpeg-python
