@@ -1,10 +1,10 @@
 import os
 
-from tags import extract_flac_tags
+from utils.tags import extract_flac_tags
 import turso
 from turso import Connection, Cursor
 
-from paths import full_path
+from utils.paths import full_path
 
 DB_PATH = "./library.db"
 
