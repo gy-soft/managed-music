@@ -112,6 +112,8 @@ VALUES (?, ?, ?)
 
     if terminate_at_end:
         print(f"1 file added: {path}")
+        tags = extract_flac_tags(path)
+        add_output_file(hash_path, tags, cursor)
         connection.commit()
         connection.close()
 
