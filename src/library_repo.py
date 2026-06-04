@@ -1,6 +1,7 @@
 import os
 
-from utils.music import get_sample_rate
+from models import Tags
+from utils.music import get_cue_flac, get_sample_rate
 from utils.tags import extract_flac_tags
 import turso
 from turso import Connection, Cursor
@@ -27,6 +28,7 @@ CREATE TABLE IF NOT EXISTS input_files (
     query = """
 CREATE TABLE IF NOT EXISTS output_files (
     id INTEGER PRIMARY KEY,
+    FOREIGN KEY (input_id) REFERENCES input_files (id),
     artist TEXT, 
     album TEXT, 
     tracknumber TEXT, 
@@ -40,6 +42,23 @@ CREATE TABLE IF NOT EXISTS output_files (
 
     conn.commit()
     conn.close()
+
+def add_output_file(id: int, tags: Tags, cursor: Cursor):
+    query = """
+INSERT INTO output_files (id, artist, album, tracknumber, title, date, genre)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+"""
+
+    valores = (
+        id,
+        tags.artist,
+        tags.album,
+        tags.tracknumber,
+        tags.title,
+        tags.date,
+        tags.genre
+    )
+    cursor.execute(query, valores)
 
 def add_flac_file(path: str, connection: Connection | None = None, cursor: Cursor | None = None):
     terminate_at_end = connection is None
@@ -68,31 +87,12 @@ VALUES (?, ?, ?)
     )
     cursor.execute(query, valores)
 
-    tags = extract_flac_tags(path)
-
-    query = """
-INSERT INTO output_files (id, artist, album, tracknumber, title, date, genre)
-VALUES (?, ?, ?, ?, ?, ?, ?)
-"""
-
-    valores = (
-        hash_path,
-        tags.artist,
-        tags.album,
-        tags.tracknumber,
-        tags.title,
-        tags.date,
-        tags.genre
-    )
-    cursor.execute(query, valores)
-
-
     if terminate_at_end:
         print(f"1 file added: {path}")
         connection.commit()
         connection.close()
 
-    return 1
+    return hash_path
 
 def add_m3u_file(path: str):
     conn, cur = _open_connection()
@@ -100,7 +100,24 @@ def add_m3u_file(path: str):
     with open(path, "r", encoding="utf-8") as f:
         for inner_file in f:
             file_path = full_path(path, inner_file)
-            add_flac_file(file_path, conn, cur)
+            id = add_flac_file(file_path, conn, cur)
+            if id is not 0:
+                tags = extract_flac_tags(file_path)
+                add_output_file(id, tags, cur)
+
+    conn.commit()
+    conn.close()
+
+def add_cue_file(path: str):
+    conn, cur = _open_connection()
+
+    flac_file = get_cue_flac(path)
+    flac_url = full_path(path, flac_file)
+    id = add_flac_file(flac_url, conn, cur)
+    if id is not 0:
+        tags_list = extract_flac_tags(path)
+        for tags in tags_list:
+            add_output_file(id, tags, cur)
 
     conn.commit()
     conn.close()
