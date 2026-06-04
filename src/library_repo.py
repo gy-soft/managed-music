@@ -1,12 +1,12 @@
 import os
-
-from models import Tags
-from utils.music import get_cue_flac, get_sample_rate
-from utils.tags import extract_flac_tags
 import turso
 from turso import Connection, Cursor
 
+from models import Tags
+from utils.music import get_sample_rate, get_cue_flac
+from utils.tags import extract_cue_tags, extract_flac_tags
 from utils.paths import full_path
+
 
 DB_PATH = "./library.db"
 
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS input_files (
 
     query = """
 CREATE TABLE IF NOT EXISTS output_files (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     FOREIGN KEY (input_id) REFERENCES input_files (id),
     artist TEXT, 
     album TEXT, 
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS output_files (
 
 def add_output_file(id: int, tags: Tags, cursor: Cursor):
     query = """
-INSERT INTO output_files (id, artist, album, tracknumber, title, date, genre)
+INSERT INTO output_files (input_id, artist, album, tracknumber, title, date, genre)
 VALUES (?, ?, ?, ?, ?, ?, ?)
 """
 
@@ -115,7 +115,7 @@ def add_cue_file(path: str):
     flac_url = full_path(path, flac_file)
     id = add_flac_file(flac_url, conn, cur)
     if id is not 0:
-        tags_list = extract_flac_tags(path)
+        tags_list = extract_cue_tags(path)
         for tags in tags_list:
             add_output_file(id, tags, cur)
 
@@ -126,7 +126,7 @@ def get_all_files():
     conn, cur = _open_connection()
 
     query = """
-SELECT id, artist, album, title, tracknumber, genre
+SELECT input_id, artist, album, title, tracknumber, genre
 FROM output_files
 ORDER BY artist, album, tracknumber COLLATE NOCASE
 """
@@ -201,7 +201,7 @@ def get_url(id: int):
     return url
 
 def _open_connection() -> tuple[Connection, Cursor]:
-    connection = turso.connect("./library.db")
+    connection = turso.connect(DB_PATH)
     cursor = connection.cursor()
 
     return connection, cursor
