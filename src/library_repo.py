@@ -2,7 +2,7 @@ import os
 import turso
 from turso import Connection, Cursor
 
-from models import Tags
+from models import Tags, CueTags
 from utils.music import get_sample_rate, get_cue_flac
 from utils.tags import extract_cue_tags, extract_flac_tags
 from utils.paths import full_path
@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS output_files (
     title TEXT, 
     date TEXT, 
     genre TEXT,
+    ss TEXT,
+    [to] TEXT,
     FOREIGN KEY (input_id) REFERENCES input_files (id)
 )
 """
@@ -60,6 +62,26 @@ VALUES (?, ?, ?, ?, ?, ?, ?)
         tags.genre
     )
     cursor.execute(query, valores)
+
+def add_output_file_cue(id: int, tags: CueTags, cursor: Cursor):
+    query = """
+INSERT INTO output_files (input_id, artist, album, tracknumber, title, date, genre, ss, [to])
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+"""
+
+    valores = (
+        id,
+        tags.artist,
+        tags.album,
+        tags.tracknumber,
+        tags.title,
+        tags.date,
+        tags.genre,
+        tags.ss,
+        tags.to
+    )
+    cursor.execute(query, valores)
+
 
 def add_flac_file(path: str, connection: Connection | None = None, cursor: Cursor | None = None):
     terminate_at_end = connection is None
@@ -102,7 +124,7 @@ def add_m3u_file(path: str):
         for inner_file in f:
             file_path = full_path(path, inner_file)
             id = add_flac_file(file_path, conn, cur)
-            if id is not 0:
+            if id != 0:
                 tags = extract_flac_tags(file_path)
                 add_output_file(id, tags, cur)
 
@@ -115,10 +137,10 @@ def add_cue_file(path: str):
     flac_file = get_cue_flac(path)
     flac_url = full_path(path, flac_file)
     id = add_flac_file(flac_url, conn, cur)
-    if id is not 0:
+    if id != 0:
         tags_list = extract_cue_tags(path)
         for tags in tags_list:
-            add_output_file(id, tags, cur)
+            add_output_file_cue(id, tags, cur)
 
     conn.commit()
     conn.close()
