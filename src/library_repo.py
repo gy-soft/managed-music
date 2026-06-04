@@ -1,11 +1,12 @@
 import os
-
-from utils.music import get_sample_rate
-from utils.tags import extract_flac_tags
 import turso
 from turso import Connection, Cursor
 
+from models import Tags
+from utils.music import get_sample_rate
+from utils.tags import extract_flac_tags
 from utils.paths import full_path
+
 
 DB_PATH = "./library.db"
 
@@ -42,6 +43,23 @@ CREATE TABLE IF NOT EXISTS output_files (
     conn.commit()
     conn.close()
 
+def add_output_file(id: int, tags: Tags, cursor: Cursor):
+    query = """
+INSERT INTO output_files (input_id, artist, album, tracknumber, title, date, genre)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+"""
+
+    valores = (
+        id,
+        tags.artist,
+        tags.album,
+        tags.tracknumber,
+        tags.title,
+        tags.date,
+        tags.genre
+    )
+    cursor.execute(query, valores)
+
 def add_flac_file(path: str, connection: Connection | None = None, cursor: Cursor | None = None):
     terminate_at_end = connection is None
 
@@ -71,29 +89,14 @@ VALUES (?, ?, ?)
 
     tags = extract_flac_tags(path)
 
-    query = """
-INSERT INTO output_files (id, artist, album, tracknumber, title, date, genre)
-VALUES (?, ?, ?, ?, ?, ?, ?)
-"""
-
-    valores = (
-        hash_path,
-        tags.artist,
-        tags.album,
-        tags.tracknumber,
-        tags.title,
-        tags.date,
-        tags.genre
-    )
-    cursor.execute(query, valores)
-
+    add_output_file(hash_path, tags, cursor)
 
     if terminate_at_end:
         print(f"1 file added: {path}")
         connection.commit()
         connection.close()
 
-    return 1
+    return hash_path
 
 def add_m3u_file(path: str):
     conn, cur = _open_connection()
@@ -110,7 +113,7 @@ def get_all_files():
     conn, cur = _open_connection()
 
     query = """
-SELECT id, artist, album, title, tracknumber, genre
+SELECT input_id, artist, album, title, tracknumber, genre
 FROM output_files
 ORDER BY artist, album, tracknumber COLLATE NOCASE
 """
@@ -185,7 +188,7 @@ def get_url(id: int):
     return url
 
 def _open_connection() -> tuple[Connection, Cursor]:
-    connection = turso.connect("./library.db")
+    connection = turso.connect(DB_PATH)
     cursor = connection.cursor()
 
     return connection, cursor
