@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS input_files (
 
     query = """
 CREATE TABLE IF NOT EXISTS output_files (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    FOREIGN KEY (input_id) REFERENCES input_files (id),
     artist TEXT, 
     album TEXT, 
     tracknumber TEXT, 
