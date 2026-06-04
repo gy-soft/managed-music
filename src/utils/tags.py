@@ -2,7 +2,7 @@ from mutagen.flac import FLAC
 import re
 from typing import List
 
-from models import Tags
+from models import Tags, CueTags
 
 
 def extract_tag(audio: FLAC, tag_name: str):
@@ -29,7 +29,7 @@ def extract_flac_tags(path: str):
 
     return tags
 
-def extract_cue_tags(path: str) -> List[Tags]:
+def extract_cue_tags(path: str) -> List[CueTags]:
     album_info = {"genre": "", "date": "", "album": "", "artist": ""}
     tracks_metadata = []
     current_track = None
@@ -40,6 +40,7 @@ def extract_cue_tags(path: str) -> List[Tags]:
     re_performer = re.compile(r'PERFORMER\s+"([^"]+)"')
     re_title = re.compile(r'TITLE\s+"([^"]+)"')
     re_track = re.compile(r'TRACK\s+(\d+)\s+AUDIO')
+    re_index = re.compile(r'INDEX 01\s+(\d{2}:\d{2}:\d{2})')
 
     with open(path, 'r', encoding='utf-8') as f:
         for line in f:
@@ -69,20 +70,28 @@ def extract_cue_tags(path: str) -> List[Tags]:
                     "date": album_info["date"],
                     "genre": album_info["genre"],
                     "artist": album_info["artist"], # Por defecto hereda el artista del álbum
-                    "title": ""
+                    "title": "",
+                    "ss": "",
+                    "to": ""
                 }
 
             # --- 3. Extraer datos específicos de la canción ---
-            elif current_track is dict: # Verificamos que estamos dentro de un TRACK
+            elif current_track is not None: # Verificamos que estamos dentro de un TRACK
                 if match := re_title.match(line):
                     current_track["title"] = match.group(1)
                 elif match := re_performer.match(line):
                     # Si la canción tiene un artista diferente, lo sobrescribe
                     current_track["artist"] = match.group(1)
+                elif match := re_index.match(line):
+                    current_track["ss"] = match.group(1)
 
         # Guardar la última pista al terminar de leer el archivo
         if current_track:
             tracks_metadata.append(current_track)
 
+    # Calcular el tiempo "to" (fin) basado en el "ss" de la siguiente pista
+    for i in range(len(tracks_metadata) - 1):
+        tracks_metadata[i]["to"] = tracks_metadata[i+1]["ss"]
+
     # Convertimos los diccionarios en objetos de tu clase Tags
-    return [Tags(**metadata) for metadata in tracks_metadata]
+    return [CueTags(**metadata) for metadata in tracks_metadata]
