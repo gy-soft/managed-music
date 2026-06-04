@@ -1,4 +1,6 @@
 from mutagen.flac import FLAC
+import re
+from typing import List
 
 from models import Tags
 
@@ -26,3 +28,61 @@ def extract_flac_tags(path: str):
     tags = Tags(**metadata)
 
     return tags
+
+def extract_cue_tags(path: str) -> List[Tags]:
+    album_info = {"genre": "", "date": "", "album": "", "artist": ""}
+    tracks_metadata = []
+    current_track = None
+
+    # Expresiones regulares para encontrar los datos sin importar los espacios
+    re_genre = re.compile(r'REM GENRE\s+(.+)')
+    re_date = re.compile(r'REM DATE\s+(\d+)')
+    re_performer = re.compile(r'PERFORMER\s+"([^"]+)"')
+    re_title = re.compile(r'TITLE\s+"([^"]+)"')
+    re_track = re.compile(r'TRACK\s+(\d+)\s+AUDIO')
+
+    with open(path, 'r', encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+
+            # --- 1. Extraer datos globales del álbum ---
+            if current_track is None:
+                if match := re_genre.match(line):
+                    album_info["genre"] = match.group(1)
+                elif match := re_date.match(line):
+                    album_info["date"] = match.group(1)
+                elif match := re_performer.match(line):
+                    album_info["artist"] = match.group(1)
+                elif match := re_title.match(line):
+                    album_info["album"] = match.group(1)
+            
+            # --- 2. Detectar inicio de una nueva canción ---
+            if match := re_track.match(line):
+                # Si ya estábamos procesando una pista, la guardamos
+                if current_track:
+                    tracks_metadata.append(current_track)
+                
+                # Iniciamos una nueva pista heredando los datos del álbum
+                current_track = {
+                    "tracknumber": match.group(1),
+                    "album": album_info["album"],
+                    "date": album_info["date"],
+                    "genre": album_info["genre"],
+                    "artist": album_info["artist"], # Por defecto hereda el artista del álbum
+                    "title": ""
+                }
+
+            # --- 3. Extraer datos específicos de la canción ---
+            elif current_track is dict: # Verificamos que estamos dentro de un TRACK
+                if match := re_title.match(line):
+                    current_track["title"] = match.group(1)
+                elif match := re_performer.match(line):
+                    # Si la canción tiene un artista diferente, lo sobrescribe
+                    current_track["artist"] = match.group(1)
+
+        # Guardar la última pista al terminar de leer el archivo
+        if current_track:
+            tracks_metadata.append(current_track)
+
+    # Convertimos los diccionarios en objetos de tu clase Tags
+    return [Tags(**metadata) for metadata in tracks_metadata]
