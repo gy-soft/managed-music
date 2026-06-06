@@ -53,7 +53,6 @@ class MusicLibrary(GObject.Object):
 
         self.album_listbox = Gtk.ListBox()
         self.album_listbox.bind_model(self.album_strings, create_list_row)
-        self.album_listbox.connect("row-selected", self.on_album_clicked)
 
         self.album_listbox.add_controller(build_click_gesture(self.album_gesture_handler))
 
@@ -202,10 +201,12 @@ class MusicLibrary(GObject.Object):
         dialog, entry = build_text_entry_dialog(row, "Editar Album", current_album)
 
         def on_response(d, response_id):
-            new_name = entry.get_text().strip()
-            if new_name and new_name != current_album:
-                update_album(current_album, new_name)
-                self.refresh_store()
+            if response_id == Gtk.ResponseType.OK:
+                new_name = entry.get_text().strip()
+                if new_name and new_name != current_album:
+                    update_album(current_album, new_name)
+                    self.refresh_store()
+            d.destroy()
 
         dialog.connect("response", on_response)
         dialog.present()
