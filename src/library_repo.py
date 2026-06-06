@@ -1,4 +1,3 @@
-import os
 import turso
 from turso import Connection, Cursor
 
@@ -78,7 +77,6 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         tags.to
     )
     cursor.execute(query, valores)
-
 
 def add_flac_file(path: str, connection: Connection | None = None, cursor: Cursor | None = None):
     terminate_at_end = connection is None
@@ -228,6 +226,32 @@ def get_url(id: int):
     conn.close()
 
     return url
+
+def update_artist(old_artist: str, new_artist: str):
+    conn, cur = _open_connection()
+
+    query = """
+    UPDATE output_files
+    SET artist = ?
+    WHERE artist = ?
+    """
+    cur.execute(query, (new_artist, old_artist))
+
+    conn.commit()
+    conn.close()
+
+def update_album(old_album: str, new_album: str):
+    conn, cur = _open_connection()
+
+    query = """
+    UPDATE output_files
+    SET album = ?
+    WHERE album = ?
+    """
+    cur.execute(query, (new_album, old_album))
+
+    conn.commit()
+    conn.close()
 
 def _open_connection() -> tuple[Connection, Cursor]:
     connection = turso.connect(DB_PATH)

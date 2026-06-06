@@ -2,23 +2,23 @@ import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk, Gio, GObject
 
-from library_repo import get_albums, get_all_artist, get_all_files, get_url
+from library_repo import get_albums, get_all_artist, get_all_files, get_url, update_artist
 from models import Song
 
 class MusicLibrary(GObject.Object):
     def __init__(self, box: Gtk.Box):
         super().__init__()
         self.box = box
-        
+
         # 1. Almacenes de datos
         self.store = Gio.ListStore(item_type=Song)
         self.artist_strings = Gtk.StringList()
         self.album_strings = Gtk.StringList()
-        
+
         # Variables de estado para los filtros
         self.current_artist = "Todos"
         self.current_album = "Todos"
-        
+
         self.setup_ui()
         self.refresh_store()
 
@@ -37,8 +37,13 @@ class MusicLibrary(GObject.Object):
 
         self.artist_listbox = Gtk.ListBox()
         self.artist_listbox.bind_model(self.artist_strings, create_list_row)
-        self.artist_listbox.connect("row-selected", self.on_artist_selected)
-        
+        self.artist_listbox.set_activate_on_single_click(False)
+
+        artist_clicked_gesture = Gtk.GestureClick.new()
+        artist_clicked_gesture.set_button(1)
+        artist_clicked_gesture.connect("pressed", self.on_artist_gesture)
+        self.artist_listbox.add_controller(artist_clicked_gesture)
+
         artist_scroll = Gtk.ScrolledWindow(min_content_height=150, vexpand=False)
         artist_scroll.set_child(self.artist_listbox)
         artist_vbox.append(artist_scroll)
@@ -51,7 +56,7 @@ class MusicLibrary(GObject.Object):
         self.album_listbox = Gtk.ListBox()
         self.album_listbox.bind_model(self.album_strings, create_list_row)
         self.album_listbox.connect("row-selected", self.on_album_selected)
-        
+
         album_scroll = Gtk.ScrolledWindow(min_content_height=150, vexpand=False)
         album_scroll.set_child(self.album_listbox)
         album_vbox.append(album_scroll)
@@ -64,23 +69,23 @@ class MusicLibrary(GObject.Object):
         # --- CONFIGURACIÓN DEL FILTRO GTK4 ---
         self.song_filter = Gtk.CustomFilter.new(self.match_song)
         self.filter_model = Gtk.FilterListModel.new(self.store, self.song_filter)
-        
+
         # El SingleSelection ahora usa el filter_model, no el store original
         selection = Gtk.SingleSelection(model=self.filter_model)
         column_view = Gtk.ColumnView(model=selection)
 
         def create_factory(property_name):
             factory = Gtk.SignalListItemFactory()
-            
+
             def on_setup(factory, list_item):
                 label = Gtk.Label(xalign=0)
                 list_item.set_child(label)
-            
+
             def on_bind(factory, list_item):
                 song = list_item.get_item()
                 label = list_item.get_child()
                 label.set_label(getattr(song, property_name) or "")
-                
+
             factory.connect("setup", on_setup)
             factory.connect("bind", on_bind)
             return factory
@@ -127,30 +132,72 @@ class MusicLibrary(GObject.Object):
         return True
 
     # --- EVENTOS DE LOS LISTBOXES ---
-    def on_artist_selected(self, listbox, row):
+    def on_artist_gesture(self, gesture, n_clicks, x, y):
+        row = self.artist_listbox.get_row_at_y(y)
         if row is None:
             return
+
+        if n_clicks == 1:
+            self.on_artist_clicked(row)
+        elif n_clicks == 2:
+            self.on_artist_double_clicked(row)
+
+    def on_artist_clicked(self, row: Gtk.ListBoxRow):
         selected = self.artist_strings.get_item(row.get_index())
         self.current_artist = selected.get_string() if selected else "Todos"
-        
+
         # 1. Al cambiar artista, actualizamos la lista de álbumes
         self.update_album_list()
-        
+
         # 2. Reiniciamos el álbum seleccionado a "Todos"
         self.current_album = "Todos"
         first_row = self.album_listbox.get_row_at_index(0)
         if first_row:
             self.album_listbox.select_row(first_row)
-        
+
         # 3. Notificamos al filtro que debe reevaluar todo
         self.song_filter.changed(Gtk.FilterChange.DIFFERENT)
+
+    def on_artist_double_clicked(self, row: Gtk.ListBoxRow):
+        current_artist = self.artist_strings.get_string(row.get_index())
+        if current_artist is None or current_artist == "Todos":
+            return
+
+        # Crear el diálogo
+        root = row.get_root()
+        transient_for = root if isinstance(root, Gtk.Window) else None
+
+        dialog = Gtk.Dialog(title="Editar Artista", transient_for=transient_for, modal=True)
+        dialog.add_button("Cancelar", Gtk.ResponseType.CANCEL)
+        dialog.add_button("Aceptar", Gtk.ResponseType.OK)
+        dialog.set_default_response(Gtk.ResponseType.OK)
+
+        # Crear y configurar la entrada de texto
+        entry = Gtk.Entry()
+        entry.set_text(current_artist)
+        # Permitir que la tecla Enter active el botón de Aceptar
+        entry.connect("activate", lambda _: dialog.response(Gtk.ResponseType.OK))
+        
+        dialog.get_content_area().append(entry)
+
+        def on_response(d, response_id):
+            if response_id == Gtk.ResponseType.OK:
+                # Capturar el texto en una variable
+                new_name = entry.get_text().strip()
+                if new_name and new_name != current_artist:
+                    update_artist(current_artist, new_name)
+                    self.refresh_store()
+            d.destroy()
+
+        dialog.connect("response", on_response)
+        dialog.present()
 
     def on_album_selected(self, listbox, row):
         if row is None:
             return
         selected = self.album_strings.get_item(row.get_index())
         self.current_album = selected.get_string() if selected else "Todos"
-        
+
         # Solo necesitamos reevaluar el filtro
         self.song_filter.changed(Gtk.FilterChange.DIFFERENT)
 
@@ -167,10 +214,10 @@ class MusicLibrary(GObject.Object):
     # --- CARGA Y ACTUALIZACIÓN DE DATOS ---
     def refresh_store(self):
         self.store.remove_all()
-        
+
         # Usamos sets para extraer artistas y álbumes únicos rápidamente
         artists = set()
-        
+
         for row in get_all_files():
             song = Song(id=row[0], artist=row[1], album=row[2], title=row[3], tracknumber=row[4], genre=row[5])
             self.store.append(song)
@@ -182,27 +229,27 @@ class MusicLibrary(GObject.Object):
             self.artist_strings.get_n_items(),
             ["Todos"] + sorted(list(artists))
         )
-        
+
         # Seleccionamos el primer elemento por defecto
         first_row = self.artist_listbox.get_row_at_index(0)
         if first_row:
             self.artist_listbox.select_row(first_row)
-        
+
         self.update_album_list()
 
     def update_album_list(self):
         # 1. Determinamos el parámetro a enviar a la BD
         # Si está seleccionado "Todos", enviamos None para que traiga toda la biblioteca
         param_artist = None if self.current_artist == "Todos" else self.current_artist
-        
+
         # 2. Consultamos directamente a SQLite
         albums = get_albums(param_artist)
-        
+
         # 3. Actualizamos el Gtk.StringList del DropDown
         # splice borra todo lo actual y mete la nueva lista ("Todos" + los resultados)
         self.album_strings.splice(
-            0, 
-            self.album_strings.get_n_items(), 
+            0,
+            self.album_strings.get_n_items(),
             ["Todos"] + albums
         )
 
