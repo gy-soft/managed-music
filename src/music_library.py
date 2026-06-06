@@ -2,7 +2,8 @@ import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk, Gio, GObject
 
-from library_repo import get_albums, get_all_artist, get_all_files, get_url, update_artist
+from library_repo import get_albums, get_all_artist, get_all_files, get_url, update_album, update_artist
+from widgets import build_click_gesture, build_text_entry_dialog
 from models import Song
 
 class MusicLibrary(GObject.Object):
@@ -39,10 +40,7 @@ class MusicLibrary(GObject.Object):
         self.artist_listbox.bind_model(self.artist_strings, create_list_row)
         self.artist_listbox.set_activate_on_single_click(False)
 
-        artist_clicked_gesture = Gtk.GestureClick.new()
-        artist_clicked_gesture.set_button(1)
-        artist_clicked_gesture.connect("pressed", self.on_artist_gesture)
-        self.artist_listbox.add_controller(artist_clicked_gesture)
+        self.artist_listbox.add_controller(build_click_gesture(self.artist_gesture_handler))
 
         artist_scroll = Gtk.ScrolledWindow(min_content_height=150, vexpand=False)
         artist_scroll.set_child(self.artist_listbox)
@@ -55,7 +53,9 @@ class MusicLibrary(GObject.Object):
 
         self.album_listbox = Gtk.ListBox()
         self.album_listbox.bind_model(self.album_strings, create_list_row)
-        self.album_listbox.connect("row-selected", self.on_album_selected)
+        self.album_listbox.connect("row-selected", self.on_album_clicked)
+
+        self.album_listbox.add_controller(build_click_gesture(self.album_gesture_handler))
 
         album_scroll = Gtk.ScrolledWindow(min_content_height=150, vexpand=False)
         album_scroll.set_child(self.album_listbox)
@@ -132,7 +132,7 @@ class MusicLibrary(GObject.Object):
         return True
 
     # --- EVENTOS DE LOS LISTBOXES ---
-    def on_artist_gesture(self, gesture, n_clicks, x, y):
+    def artist_gesture_handler(self, gesture, n_clicks, x, y):
         row = self.artist_listbox.get_row_at_y(y)
         if row is None:
             return
@@ -163,22 +163,7 @@ class MusicLibrary(GObject.Object):
         if current_artist is None or current_artist == "Todos":
             return
 
-        # Crear el diálogo
-        root = row.get_root()
-        transient_for = root if isinstance(root, Gtk.Window) else None
-
-        dialog = Gtk.Dialog(title="Editar Artista", transient_for=transient_for, modal=True)
-        dialog.add_button("Cancelar", Gtk.ResponseType.CANCEL)
-        dialog.add_button("Aceptar", Gtk.ResponseType.OK)
-        dialog.set_default_response(Gtk.ResponseType.OK)
-
-        # Crear y configurar la entrada de texto
-        entry = Gtk.Entry()
-        entry.set_text(current_artist)
-        # Permitir que la tecla Enter active el botón de Aceptar
-        entry.connect("activate", lambda _: dialog.response(Gtk.ResponseType.OK))
-        
-        dialog.get_content_area().append(entry)
+        dialog, entry = build_text_entry_dialog(row, "Editar Artista", current_artist)
 
         def on_response(d, response_id):
             if response_id == Gtk.ResponseType.OK:
@@ -192,14 +177,38 @@ class MusicLibrary(GObject.Object):
         dialog.connect("response", on_response)
         dialog.present()
 
-    def on_album_selected(self, listbox, row):
+    def album_gesture_handler(self, gesture, n_clicks, x, y):
+        row = self.album_listbox.get_row_at_y(y)
         if row is None:
             return
+        
+        if n_clicks == 1:
+            self.on_album_clicked(row)
+        if n_clicks == 2:
+            self.on_album_double_clicked(row)
+
+    def on_album_clicked(self, row: Gtk.ListBoxRow):
         selected = self.album_strings.get_item(row.get_index())
         self.current_album = selected.get_string() if selected else "Todos"
 
         # Solo necesitamos reevaluar el filtro
         self.song_filter.changed(Gtk.FilterChange.DIFFERENT)
+
+    def on_album_double_clicked(self, row: Gtk.ListBoxRow):
+        current_album = self.album_strings.get_string(row.get_index())
+        if current_album is None or current_album == "Todos":
+            return
+        
+        dialog, entry = build_text_entry_dialog(row, "Editar Album", current_album)
+
+        def on_response(d, response_id):
+            new_name = entry.get_text().strip()
+            if new_name and new_name != current_album:
+                update_album(current_album, new_name)
+                self.refresh_store()
+
+        dialog.connect("response", on_response)
+        dialog.present()
 
     def on_row_activated(self, column_view, position):
         # Obtenemos el item directamente por su posición en el modelo
