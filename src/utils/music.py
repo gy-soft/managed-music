@@ -16,18 +16,24 @@ def get_sample_rate(path: str):
 
 def get_cue_flac(path: str):
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            for line in f:
-                stripped = line.strip()
-                if stripped.startswith("FILE "):
-                    # El formato estándar es: FILE "nombre del archivo" TYPE
-                    # Buscamos el contenido entre comillas
-                    if '"' in stripped:
-                        return stripped.split('"')[1]
-                    else:
-                        # Si no hay comillas, tomamos la segunda palabra
-                        parts = stripped.split()
-                        return parts[1] if len(parts) > 1 else ""
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+        except UnicodeDecodeError:
+            with open(path, "r", encoding="iso-8859-1") as f:
+                lines = f.readlines()
+
+        for line in lines:
+            stripped = line.strip()
+            if stripped.startswith("FILE "):
+                # El formato estándar es: FILE "nombre del archivo" TYPE
+                # Buscamos el contenido entre comillas
+                if '"' in stripped:
+                    return stripped.split('"')[1]
+                else:
+                    # Si no hay comillas, tomamos la segunda palabra
+                    parts = stripped.split()
+                    return parts[1] if len(parts) > 1 else ""
     except Exception as e:
         print(f"⚠️ Error al procesar el archivo CUE {path}: {e}")
     return ""

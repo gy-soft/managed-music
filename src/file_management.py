@@ -56,7 +56,7 @@ class FileManager(GObject.Object):
             print(f"File chosen: {file_path}")
             if file_path.lower().endswith('.flac'):
                 add_flac_file(file_path)
-            elif file_path.lower().endswith('.m3u'):
+            elif file_path.lower().endswith('.m3u') or file_path.lower().endswith('.m3u8'):
                 add_m3u_file(file_path)
             elif file_path.lower().endswith('.cue'):
                 add_cue_file(file_path)

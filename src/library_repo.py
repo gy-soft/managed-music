@@ -11,9 +11,6 @@ from utils.paths import full_path
 DB_PATH = "./library.db"
 
 def init_db():
-    if os.path.exists(DB_PATH):
-        os.remove(DB_PATH)
-    
     conn, cur = _open_connection()
 
     query = """
@@ -122,8 +119,15 @@ VALUES (?, ?, ?)
 def add_m3u_file(path: str):
     conn, cur = _open_connection()
 
-    with open(path, "r", encoding="utf-8") as f:
-        for inner_file in f:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            lines = f.readlines()
+    except UnicodeDecodeError:
+        with open(path, "r", encoding="iso-8859-1") as f:
+            lines = f.readlines()
+
+    for inner_file in lines:
+        if not inner_file.strip().startswith("#"):
             file_path = full_path(path, inner_file)
             id = add_flac_file(file_path, conn, cur)
             if id != 0:

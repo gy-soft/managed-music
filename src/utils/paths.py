@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 def cleanup_path(path: str):
-    new_path = path.strip()
+    new_path = path.strip().replace("\\", "/")
 
     return new_path
 
