@@ -19,7 +19,8 @@ class FileManager(GObject.Object):
         self.drop_label.set_size_request(200, 200)
         
         # Create a DropTarget for files (URIs)
-        drop_target = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
+        drop_target = Gtk.DropTarget.new(GObject.GType.from_name("void"), Gdk.DragAction.COPY)
+        drop_target.set_gtypes([Gdk.FileList, Gio.File])
         drop_target.connect("drop", self.on_drop)
         self.drop_label.add_controller(drop_target)
         self.box.append(self.drop_label)
@@ -32,6 +33,8 @@ class FileManager(GObject.Object):
     def on_drop(self, target, value, x, y):
         if isinstance(value, Gio.File):
             return self.handle_file(value)
+        if isinstance(value, Gdk.FileList):
+            return self.handle_files(value.get_files())
         return False
 
     def on_add_button_clicked(self, button):
@@ -40,15 +43,21 @@ class FileManager(GObject.Object):
     def choose_file(self, parent_window):
         dialog = Gtk.FileDialog(title="Select a File")
 
-        def on_open_finished(dialog, result):
-            try:
-                file = dialog.open_finish(result)
+        def on_open_finished(dialog: Gtk.FileDialog, result):
+            file_list_model = dialog.open_multiple_finish(result)
+            if not file_list_model:
+                return
+            n = file_list_model.get_n_items()
+            if n == 1:
+                file = file_list_model.get_item(0)
                 if file:
                     self.handle_file(file)
-            except Exception:
-                pass
+            else:
+                files = [file_list_model.get_item(i) for i in range(n)]
+                files = [file for file in files if file]
+                self.handle_files(files)
 
-        dialog.open(parent_window, None, on_open_finished)
+        dialog.open_multiple(parent_window, None, on_open_finished)
 
     def handle_file(self, file: Gio.File):
         file_path = file.get_path()
@@ -66,3 +75,12 @@ class FileManager(GObject.Object):
 
             return True
         return False
+    
+    def handle_files(self, files: list[Gio.File]):
+        for file in files:
+            file_path = file.get_path()
+            if file_path and file_path.lower().endswith('.flac'):
+                add_flac_file(file_path)
+    
+        self.emit("files-changed")
+        return True
