@@ -10,10 +10,17 @@ def build_text_entry_dialog(parent: Gtk.Widget, title: str, text: str):
     dialog.add_button("Cancelar", Gtk.ResponseType.CANCEL)
     dialog.add_button("Aceptar", Gtk.ResponseType.OK)
     dialog.set_default_response(Gtk.ResponseType.OK)
+    
+    dialog.set_margin_top(10)
+    dialog.set_margin_bottom(10)
+    dialog.set_margin_start(10)
+    dialog.set_margin_end(10)
 
     # Crear y configurar la entrada de texto
     entry = Gtk.Entry()
     entry.set_text(text)
+    entry.set_width_chars(40)
+
     # Permitir que la tecla Enter active el botón de Aceptar
     entry.connect("activate", lambda _: dialog.response(Gtk.ResponseType.OK))
 
