@@ -36,7 +36,22 @@ CREATE TABLE IF NOT EXISTS output_files (
     FOREIGN KEY (input_id) REFERENCES input_files (id)
 )
 """
+    cur.execute(query)
 
+    query = """
+CREATE TABLE IF NOT EXISTS playlists (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT
+)"""
+    cur.execute(query)
+
+    query = """
+CREATE TABLE IF NOT EXISTS playlist_songs (
+    playlist_id INTEGER,
+    file_id INTEGER,
+    FOREIGN KEY (playlist_id) REFERENCES playlists (id),
+    FOREIGN KEY (file_id) REFERENCES output_files (id)
+)"""
     cur.execute(query)
 
     conn.commit()
@@ -249,6 +264,44 @@ def update_album(old_album: str, new_album: str):
     WHERE album = ?
     """
     cur.execute(query, (new_album, old_album))
+
+    conn.commit()
+    conn.close()
+
+def get_playlists():
+    conn, cur = _open_connection()
+
+    query = """
+    SELECT id, name
+    FROM playlists
+    """
+    cur.execute(query)
+    rows = cur.fetchall()
+
+    conn.close()
+
+    return rows
+
+def add_playlist(name: str):
+    conn, cur = _open_connection()
+
+    query = """
+    INSERT INTO playlists (name)
+    VALUES (?)
+    """
+    cur.execute(query, (name,))
+
+    conn.commit()
+    conn.close()
+
+def remove_playlist(id: int):
+    conn, cur = _open_connection()
+
+    query = """
+    DELETE FROM playlists
+    WHERE id = ?
+    """
+    cur.execute(query, (id,))
 
     conn.commit()
     conn.close()
