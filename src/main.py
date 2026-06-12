@@ -3,7 +3,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk
 
-from library_repo import init_db
+from data.repo_common import init_db
 from playlist_manager import PlaylistManager
 from music_library import MusicLibrary
 from file_management import FileManager

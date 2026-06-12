@@ -1,6 +1,6 @@
 from gi.repository import Gtk, GObject
 
-from library_repo import get_playlists, remove_playlist, add_playlist
+from data.playlists_repo import get_playlists, remove_playlist, add_playlist
 from widgets import build_confirm_dialog, build_text_entry_dialog
 
 class PlaylistManager(GObject.Object):
