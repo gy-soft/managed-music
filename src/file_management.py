@@ -15,8 +15,9 @@ class FileManager(GObject.Object):
 
     def setup_ui(self):
         # Create a new Label for the drag-and-drop area
-        self.drop_label = Gtk.Label(label="Drag and drop files here")
+        self.drop_label = Gtk.Label(label="Arrastra y suelta aquí")
         self.drop_label.set_size_request(200, 200)
+        self.drop_label.set_tooltip_text(".flac, .m3u, .m3u8, .cue")
         
         # Create a DropTarget for files (URIs)
         drop_target = Gtk.DropTarget.new(GObject.GType.from_name("void"), Gdk.DragAction.COPY)
@@ -26,7 +27,7 @@ class FileManager(GObject.Object):
         self.box.append(self.drop_label)
 
         # Create a Button for file selection
-        self.add_btn = Gtk.Button(label="Add File...")
+        self.add_btn = Gtk.Button(label="Agregar...")
         self.add_btn.connect("clicked", self.on_add_button_clicked)
         self.box.append(self.add_btn)
 
