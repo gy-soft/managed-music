@@ -28,6 +28,21 @@ def build_text_entry_dialog(parent: Gtk.Widget, title: str, text: str):
 
     return dialog, entry
 
+def build_confirm_dialog(parent: Gtk.Widget, title: str, text: str):
+    root = parent.get_root()
+    transient_for = root if isinstance(root, Gtk.Window) else None
+
+    dialog = Gtk.MessageDialog(
+        title=title,
+        message_type=Gtk.MessageType.QUESTION,
+        buttons=Gtk.ButtonsType.YES_NO,
+        transient_for=transient_for
+    )
+    dialog.set_markup(text)
+
+    return dialog
+
+
 def build_click_gesture(handler):
     clicked_gesture = Gtk.GestureClick.new()
     clicked_gesture.set_button(1)
