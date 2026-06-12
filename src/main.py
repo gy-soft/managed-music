@@ -4,6 +4,7 @@ gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk
 
 from library_repo import init_db
+from playlist_manager import PlaylistManager
 from music_library import MusicLibrary
 from file_management import FileManager
 
@@ -24,6 +25,7 @@ def on_activate(app):
     paned.set_end_child(box2)
 
     music_library = MusicLibrary(box2)
+    playlist_manager = PlaylistManager(box1)
     file_manager = FileManager(box1)
 
     # Conectamos los componentes de forma desacoplada
