@@ -1,15 +1,16 @@
 import gi
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gtk, Gio, GObject
+from gi.repository import Gtk, Gio, GObject, Gdk
 
 from data.library_repo import get_all_artist, get_all_files, get_url, get_albums, update_artist, update_album
 from widgets import build_click_gesture, build_text_entry_dialog
 from models import Song
 
 class MusicLibrary(GObject.Object):
-    def __init__(self, box: Gtk.Box):
+    def __init__(self, box: Gtk.Box, event_bus):
         super().__init__()
         self.box = box
+        self.event_bus = event_bus
 
         # 1. Almacenes de datos
         self.store = Gio.ListStore(item_type=Song)
@@ -71,7 +72,15 @@ class MusicLibrary(GObject.Object):
 
         # El SingleSelection ahora usa el filter_model, no el store original
         selection = Gtk.SingleSelection(model=self.filter_model)
+        self.selection = selection
+        
         column_view = Gtk.ColumnView(model=selection)
+        self.column_view = column_view
+
+        right_click_gesture = Gtk.GestureClick.new()
+        right_click_gesture.set_button(3)
+        right_click_gesture.connect("pressed", self.on_right_click)
+        column_view.add_controller(right_click_gesture)
 
         def create_factory(property_name):
             factory = Gtk.SignalListItemFactory()
@@ -120,6 +129,26 @@ class MusicLibrary(GObject.Object):
         scrolled_window.set_child(column_view)
         scrolled_window.set_vexpand(True)
         self.box.append(scrolled_window)
+
+    def on_right_click(self, gesture, n_clicks, x, y):
+        item = self.selection.get_selected_item()
+        if not isinstance(item, Song):
+            return
+
+        popover = Gtk.Popover()
+        popover.set_parent(self.column_view)
+        popover.set_pointing_to(Gdk.Rectangle(x=x, y=y, width=1, height=1))
+        
+        btn = Gtk.Button(label="Añadir al playlist", has_frame=False)
+        btn.set_halign(Gtk.Align.START)
+        
+        def on_add_clicked(_):
+            popover.popdown()
+            self.event_bus.publish("song-request-add-to-playlist", song_id=item.id)
+
+        btn.connect("clicked", on_add_clicked)
+        popover.set_child(btn)
+        popover.popup()
 
     # --- LÓGICA DE MATCH PARA EL FILTRO ---
     def match_song(self, item):

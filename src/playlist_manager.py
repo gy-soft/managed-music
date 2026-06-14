@@ -1,13 +1,15 @@
 from gi.repository import Gtk, GObject
 
-from data.playlists_repo import get_playlists, remove_playlist, add_playlist
+from data.playlists_repo import get_playlists, remove_playlist, add_playlist, add_song_to_playlist
 from widgets import build_confirm_dialog, build_text_entry_dialog
 
 class PlaylistManager(GObject.Object):
-    def __init__(self, box: Gtk.Box):
+    def __init__(self, box: Gtk.Box, event_bus):
         super().__init__()
         self.box = box
+        self.event_bus = event_bus
         self.setup_ui()
+        self.event_bus.subscribe("song-request-add-to-playlist", self.on_song_requested_add_to_playlist)
 
     def setup_ui(self):
         self.box.append(Gtk.Label(label="<b>Playlists</b>", use_markup=True))
@@ -36,6 +38,9 @@ class PlaylistManager(GObject.Object):
         while (child := self.playlist_list.get_first_child()):
             self.playlist_list.remove(child)
 
+        self.playlist_list.append(Gtk.Label(label="Biblioteca", xalign=0, margin_start=6, margin_end=6))
+        setattr(self.playlist_list.get_last_child(), "playlist_id", -1)
+
         # Obtener los datos y añadirlos al ListBox
         for playlist_id, name in get_playlists():
             label = Gtk.Label(label=name, xalign=0, margin_start=6, margin_end=6)
@@ -43,6 +48,18 @@ class PlaylistManager(GObject.Object):
             # Guardamos el ID en la fila (ListBoxRow) que GTK crea automáticamente
             row = self.playlist_list.get_last_child()
             setattr(row, "playlist_id", playlist_id)
+
+    def get_selected_playlist_id(self) -> int | None:
+        selected_row = self.playlist_list.get_selected_row()
+        if selected_row:
+            pid = getattr(selected_row, "playlist_id", -1)
+            return pid if pid != -1 else None
+        return None
+
+    def on_song_requested_add_to_playlist(self, song_id):
+        playlist_id = self.get_selected_playlist_id()
+        if playlist_id:
+            add_song_to_playlist(playlist_id, song_id)
 
     def on_add_button_clicked(self, button):
         dialog, entry = build_text_entry_dialog(button, "Nueva Lista de Reproducción", "")

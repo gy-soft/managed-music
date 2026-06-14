@@ -7,6 +7,7 @@ from data.repo_common import init_db
 from playlist_manager import PlaylistManager
 from music_library import MusicLibrary
 from file_management import FileManager
+from events import EventBus
 
 
 def on_activate(app):
@@ -24,8 +25,9 @@ def on_activate(app):
     box2 = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     paned.set_end_child(box2)
 
-    music_library = MusicLibrary(box2)
-    playlist_manager = PlaylistManager(box1)
+    event_bus = EventBus()
+    playlist_manager = PlaylistManager(box1, event_bus)
+    music_library = MusicLibrary(box2, event_bus)
     file_manager = FileManager(box1)
 
     # Conectamos los componentes de forma desacoplada
