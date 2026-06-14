@@ -38,3 +38,15 @@ def remove_playlist(id: int):
 
     conn.commit()
     conn.close()
+
+def add_song_to_playlist(playlist_id: int, file_id: int):
+    conn, cur = _open_connection()
+
+    query = """
+    INSERT INTO playlist_songs (playlist_id, file_id)
+    VALUES (?, ?)
+    """
+    cur.execute(query, (playlist_id, file_id))
+
+    conn.commit()
+    conn.close()
