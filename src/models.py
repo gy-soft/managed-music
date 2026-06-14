@@ -13,7 +13,8 @@ class Song(GObject.Object):
         self.set_properties(id=id, artist=artist, album=album, title=title, tracknumber=tracknumber, genre=genre)
 
 class Tags:
-    def __init__(self, title="", artist="", album="", date="", genre="", tracknumber="", **kwargs):
+    def __init__(self, id=0, title="", artist="", album="", date="", genre="", tracknumber="", **kwargs):
+        self.id = id
         self.title = title
         self.artist = artist
         self.album = album
