@@ -246,7 +246,7 @@ class MusicLibrary(GObject.Object):
         item = selection.get_item(position)
         if item:
             # Obtenemos la URL/ruta y abrimos con el reproductor del sistema
-            url = get_url(item.id)
+            url = get_url(item.input_id)
             file = Gio.File.new_for_path(url)
             Gio.AppInfo.launch_default_for_uri(file.get_uri(), None)
 
@@ -258,7 +258,7 @@ class MusicLibrary(GObject.Object):
         artists = set()
 
         for row in get_all_files():
-            song = Song(id=row[0], artist=row[1], album=row[2], title=row[3], tracknumber=row[4], genre=row[5])
+            song = Song(id=row[0], input_id=row[1], artist=row[2], album=row[3], title=row[4], tracknumber=row[5], genre=row[6])
             self.store.append(song)
 
         # Poblar el dropdown de artistas

@@ -4,7 +4,7 @@ def get_all_files():
     conn, cur = _open_connection()
 
     query = """
-SELECT input_id, artist, album, title, tracknumber, genre
+SELECT id, input_id, artist, album, title, tracknumber, genre
 FROM output_files
 ORDER BY artist, album, tracknumber COLLATE NOCASE
 """
