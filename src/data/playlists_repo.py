@@ -50,3 +50,21 @@ def add_song_to_playlist(playlist_id: int, file_id: int):
 
     conn.commit()
     conn.close()
+
+def get_playlist_songs(id: int):
+    conn, cur = _open_connection()
+
+    query = """
+    SELECT of.id, of.input_id, of.artist, of.album, of.title, of.tracknumber, of.genre
+    FROM playlist_songs ps
+    JOIN output_files of ON ps.file_id = of.id
+    WHERE ps.playlist_id = ?
+    ORDER BY of.artist, of.album, of.tracknumber COLLATE NOCASE
+    """
+    cur.execute(query, (id,))
+    rows = cur.fetchall()
+
+    conn.close()
+
+    return rows
+
