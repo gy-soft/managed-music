@@ -1,5 +1,6 @@
 from gi.repository import GObject
 
+
 class Song(GObject.Object):
     id = GObject.Property(type=GObject.TYPE_INT64)  # type: ignore
     input_id = GObject.Property(type=GObject.TYPE_INT64)  # type: ignore
