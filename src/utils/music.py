@@ -1,4 +1,5 @@
 import os
+
 import ffmpeg
 
 DEFAULT_SAMPLE_RATE = 44100

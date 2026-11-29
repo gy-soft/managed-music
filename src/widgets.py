@@ -1,6 +1,8 @@
 import gi
+
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk
+
 
 def build_text_entry_dialog(parent: Gtk.Widget, title: str, text: str):
     root = parent.get_root()

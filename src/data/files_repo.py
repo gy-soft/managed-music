@@ -1,11 +1,11 @@
 from turso import Connection, Cursor
 
-from models import Tags, CueTags
-from utils.music import get_sample_rate, get_cue_flac
-from utils.tags import extract_cue_tags, extract_flac_tags
-from utils.paths import full_path
-
 from data.repo_common import _open_connection
+from models import CueTags, Tags
+from utils.music import get_cue_flac, get_sample_rate
+from utils.paths import full_path
+from utils.tags import extract_cue_tags, extract_flac_tags
+
 
 def add_output_file(id: int, tags: Tags, cursor: Cursor):
     query = """

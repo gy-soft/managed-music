@@ -1,7 +1,6 @@
 import turso
 from turso import Connection, Cursor
 
-
 DB_PATH = "./library.db"
 
 def init_db():

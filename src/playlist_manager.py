@@ -1,7 +1,13 @@
-from gi.repository import Gtk, GObject
+from gi.repository import GObject, Gtk
 
-from data.playlists_repo import get_playlists, remove_playlist, add_playlist, add_song_to_playlist
+from data.playlists_repo import (
+    add_playlist,
+    add_song_to_playlist,
+    get_playlists,
+    remove_playlist,
+)
 from widgets import build_confirm_dialog, build_text_entry_dialog
+
 
 class PlaylistManager(GObject.Object):
     def __init__(self, box: Gtk.Box, event_bus):
@@ -39,7 +45,7 @@ class PlaylistManager(GObject.Object):
             self.playlist_list.remove(child)
 
         self.playlist_list.append(Gtk.Label(label="Biblioteca", xalign=0, margin_start=6, margin_end=6))
-        setattr(self.playlist_list.get_last_child(), "playlist_id", -1)
+        self.playlist_list.get_last_child().playlist_id = -1
 
         # Obtener los datos y añadirlos al ListBox
         for playlist_id, name in get_playlists():
@@ -47,7 +53,7 @@ class PlaylistManager(GObject.Object):
             self.playlist_list.append(label)
             # Guardamos el ID en la fila (ListBoxRow) que GTK crea automáticamente
             row = self.playlist_list.get_last_child()
-            setattr(row, "playlist_id", playlist_id)
+            row.playlist_id = playlist_id
 
     def get_selected_playlist_id(self) -> int | None:
         selected_row = self.playlist_list.get_selected_row()
@@ -88,7 +94,7 @@ class PlaylistManager(GObject.Object):
 
         def on_response(dialog, response_id):
             if response_id == Gtk.ResponseType.YES:
-                remove_playlist(getattr(selected_row, "playlist_id"))
+                remove_playlist(selected_row.playlist_id)
                 self.refresh_playlists()
             dialog.destroy()
 

@@ -1,5 +1,6 @@
-from gi.repository import Gtk, Gdk, Gio, GObject
-from data.files_repo import add_flac_file, add_m3u_file, add_cue_file
+from gi.repository import Gdk, Gio, GObject, Gtk
+
+from data.files_repo import add_cue_file, add_flac_file, add_m3u_file
 
 
 class FileManager(GObject.Object):

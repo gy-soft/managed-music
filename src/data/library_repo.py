@@ -1,5 +1,6 @@
 from data.repo_common import _open_connection
 
+
 def get_all_files():
     conn, cur = _open_connection()
 

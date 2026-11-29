@@ -1,8 +1,8 @@
-from mutagen.flac import FLAC
 import re
-from typing import List
 
-from models import Tags, CueTags
+from mutagen.flac import FLAC
+
+from models import CueTags, Tags
 
 
 def extract_tag(audio: FLAC, tag_name: str):
@@ -29,7 +29,7 @@ def extract_flac_tags(path: str):
 
     return tags
 
-def extract_cue_tags(path: str) -> List[CueTags]:
+def extract_cue_tags(path: str) -> list[CueTags]:
     album_info = {"genre": "", "date": "", "album": "", "artist": ""}
     tracks_metadata = []
     current_track = None

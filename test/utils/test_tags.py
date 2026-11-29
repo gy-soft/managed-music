@@ -1,5 +1,5 @@
-import pytest
 from utils.tags import extract_cue_tags
+
 
 def test_extract_cue_tags_parsing(tmp_path):
     # 1. Preparar el contenido del archivo CUE basado en el ejemplo proporcionado

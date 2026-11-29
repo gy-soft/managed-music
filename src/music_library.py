@@ -1,10 +1,19 @@
 import gi
-gi.require_version('Gtk', '4.0')
-from gi.repository import Gtk, Gio, GObject, Gdk
 
-from data.library_repo import get_all_artist, get_all_files, get_url, get_albums, update_artist, update_album
-from widgets import build_click_gesture, build_text_entry_dialog
+gi.require_version('Gtk', '4.0')
+from gi.repository import Gdk, Gio, GObject, Gtk
+
+from data.library_repo import (
+    get_albums,
+    get_all_artist,
+    get_all_files,
+    get_url,
+    update_album,
+    update_artist,
+)
 from models import Song
+from widgets import build_click_gesture, build_text_entry_dialog
+
 
 class MusicLibrary(GObject.Object):
     def __init__(self, box: Gtk.Box, event_bus):
