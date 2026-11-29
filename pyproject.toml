@@ -5,9 +5,10 @@ target-version = "py313"
 line-length = 96
 exclude = ["venv"]
 indent-width = 4
+src = ["src", "test"]
 
 [tool.ruff.format]
 quote-style = "single"
 indent-style = "space"
-line-ending = "auto"
+line-ending = "lf"
 docstring-code-format = true
