@@ -1,0 +1,8 @@
+PyGObject
+PyGObject-stubs
+
+pyturso
+mutagen
+ffmpeg-python
+
+pytest
