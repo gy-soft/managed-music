@@ -261,7 +261,7 @@ def generate_hybrid_sections_in_english(facts: dict[str, Any]) -> dict[str, str]
 
     writer_agent = Agent(
         role="Technical Documentation Engineer",
-        goal="Write clean, structured Markdown sections for agents.md strictly in English.",
+        goal="Write clean, structured Markdown sections for AGENTS.md strictly in English.",
         backstory=(
             "You produce concise, high-signal Markdown tables and bullet points in English for AI coding agents "
             "working on GTK4/Python codebases. Never invent file paths, commands, or symbols."
@@ -330,7 +330,7 @@ def generate_hybrid_sections_in_english(facts: dict[str, Any]) -> dict[str, str]
 
 
 # ---------------------------------------------------------------------------
-# 3. Ensamblado Final de agents.md (en Inglés)
+# 3. Ensamblado Final de AGENTS.md (en Inglés)
 # ---------------------------------------------------------------------------
 def build_agents_md(facts: dict[str, Any], llm_sections: dict[str, str]) -> str:
     pkg_lines = (
@@ -346,7 +346,7 @@ def build_agents_md(facts: dict[str, Any], llm_sections: dict[str, str]) -> str:
         f"`{k}`" for k, present in facts["detected_configs"].items() if present
     ) or "None detected"
 
-    return f"""# agents.md — {facts["project_name"]}
+    return f"""# AGENTS.md — {facts["project_name"]}
 
 ## 1. Freshness Header
 - **Generated At:** {facts["generated_at"]}
@@ -386,7 +386,7 @@ Before returning code changes, the agent must follow these rules:
 
 def main() -> None:
     project_arg = sys.argv[1] if len(sys.argv) > 1 else "."
-    output_arg = sys.argv[2] if len(sys.argv) > 2 else "agents.md"
+    output_arg = sys.argv[2] if len(sys.argv) > 2 else "AGENTS.md"
 
     root = Path(project_arg)
     facts = collect_deterministic_facts(root)

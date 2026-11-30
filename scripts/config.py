@@ -11,7 +11,7 @@ IGNORED_DIRS = {
 
 def base_llm():
     return LLM(
-        model="ollama/qwen2.5-coder",
+        model="ollama/phi4-mini:latest",
         base_url="http://localhost:11434",
         temperature=0.1,
     )

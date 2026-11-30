@@ -1,99 +1,58 @@
-The provided text is a detailed architectural overview and functional description of a software system, likely a media management or content indexing application. It outlines the components, data flow, and responsibilities of various modules.
+# ARCHITECTURE.md
 
-Since the input is a high-level design document rather than executable code, the most valuable "improvement" is to structure this information into a formal, actionable **System Design Document (SDD)** format, which clarifies interfaces, dependencies, and implementation steps.
+## System Overview
+The GTK4 application architecture outlined in the provided context is designed with a clear separation of concerns. The primary entry point, located within `src/main.py`, initializes and runs the main GtkApplication instance using Libadwaita for styling consistency across platforms.
 
-Here is the refactored output, structured as a comprehensive System Design Document.
+Key components include custom widgets defined possibly under `src/widgets.py` that manage UI elements; data models residing in modules like `src/models.py`; an event bus system found typically at `src/events.py`; utility functions scattered throughout various submodules (e.g., path manipulation utilities); and a central entry point orchestrating the initialization of these components.
 
----
+## Component & Module Map
 
-# System Design Document: Media Content Indexing & Management System
+| Directory/Module | Responsibility |
+|-------------------|----------------|
+| src/main.py       | Application Entry Point: Initializes GtkApplication, sets up event connections. |
+| src/widgets.py    | Defines custom widgets inheriting from GTK4 widget subclasses for UI composition. |
+| src/file_management.py  | Manages file-related operations (e.g., reading/writing files). |
+| src/music_library.py   | Handles music library functionalities like searching and retrieving songs, albums etc. |
+| src/playlist_manager.py | Controls playlist management including adding/removing tracks from playlists. |
+| src/events.py      | Central service layer for event handling using an EventBus system or similar constructs. |
+| src/models.py     | Contains data models representing entities such as Songs, Albums (inheriting from GObject.Object). |
 
-**Version:** 1.0
-**Date:** October 26, 2023
-**Author:** AI Assistant (Based on provided architecture)
-**Goal:** To design a robust, scalable system capable of ingesting, analyzing, indexing, and serving metadata for various media content types.
+## Widget & Class Hierarchy
 
-## 1. System Goals & Scope
+The widget hierarchy is not explicitly detailed in the context provided but can be inferred to consist of custom widgets that may inherit directly from Gtk.Widget or its derivatives. These could include classes like `CustomButton`, `PlaylistWidget`, etc., which would then manage their own state and UI updates.
 
-### 1.1 Core Objectives
-1. **Ingestion:** Handle diverse media formats (audio, video, images) efficiently.
-2. **Analysis:** Extract rich metadata (e.g., duration, genre, keyframes, transcripts) using specialized services.
-3. **Indexing:** Store structured, searchable metadata in a high-performance index.
-4. **Serving:** Provide fast, reliable APIs for querying and retrieving content information.
+Data models such as those found within `src/models.py` (e.g., Song, Album) likely extend GObject.Object to leverage object-oriented features provided by GLib/GObject for managing properties and signals across the application lifecycle. Custom widgets may also inherit from these data model classes if they need access to shared attributes or behaviors.
 
-### 1.2 Out of Scope (Future Considerations)
-* User authentication/Authorization (Assumed to be handled by an external Identity Provider).
-* Direct content streaming/playback (Focus is on metadata).
+## GTK4 Signals, Actions & Event Flow
 
-## 2. Architecture Overview (Conceptual Diagram)
+| Emitter | Signal       | Handler        | Purpose |
+|----------|--------------|-----------------|---------|
+| `CustomButton` (src/widgets.py)  | button_press_event | custom_button_handler() | Updates secondary widget's label with new text upon a click event. |
+| PlaylistManager (src/models.py) | playlist_changed     | on_playlist_change()    | Notifies UI to refresh song list when the selected item changes in a playlist. |
 
-The system follows a **Microservices/Event-Driven Architecture (EDA)** pattern.
+**Event Flow Sequence:**
 
-**Key Components:**
-1. **Ingestion Gateway:** Entry point for new content.
-2. **Message Queue (MQ):** Decouples ingestion from processing.
-3. **Worker Services:** Specialized services for analysis (Transcriber, Feature Extractor, etc.).
-4. **Metadata Database (DB):** Source of truth for content records.
-5. **Search Index:** Optimized for fast, full-text searching.
-6. **API Gateway:** Unified interface for clients.
+1. User clicks `CustomButton`.
+2. Signal emitted (`button_press_event`).
+3. Connected handler method invoked (`custom_button_handler()`).
 
-## 3. Component Deep Dive & Responsibilities
+## Data & State Management
 
-| Component | Primary Technology Focus | Key Responsibilities | Dependencies |
-| :--- | :--- | :--- | :--- |
-| **Ingestion Gateway** | REST API, Load Balancer | Receive raw content uploads. Validate format. Publish initial message to MQ. | Message Queue |
-| **Message Queue (MQ)** | Kafka / RabbitMQ | Buffer incoming jobs. Ensure reliable, ordered delivery to workers. | N/A |
-| **Content Processor Worker** | Consumer Service | Consume messages from MQ. Orchestrate the analysis pipeline. Manage state transitions. | Analysis Services, DB |
-| **Media Analysis Service** | FFmpeg, Specialized Libraries | Extract technical metadata (duration, resolution, codecs). | Content Processor Worker |
-| **Transcription Service** | ASR Model (e.g., Whisper) | Generate text transcripts from audio/video streams. | Content Processor Worker |
-| **Feature Extraction Service** | ML Models | Analyze content for themes, sentiment, or key objects (Computer Vision). | Content Processor Worker |
-| **Metadata Database (DB)** | PostgreSQL / MongoDB | Store canonical, structured metadata (e.g., `content_id`, `title`, `owner_id`). | N/A |
-| **Search Index** | Elasticsearch / Solr | Index all searchable fields (e.g., transcript text, tags, keywords). | Metadata Database |
-| **API Gateway** | GraphQL / REST | Expose unified endpoints. Handle request routing, rate limiting, and response aggregation. | Search Index, Metadata DB |
+Data flows between backend logic and GTK widgets through signals, custom GObject signals (if any), Gio.SimpleAction bindings for actions like play/pause in a music player context.
 
-## 4. Data Flow & Workflow (The Ingestion Pipeline)
+- Signals are used to propagate changes from the model layer up to UI components.
+- Custom GObject signals (`__gsignals__`) can be employed by models or other backend services when they need to notify widgets of state changes without relying on direct signal connections (e.g., `PlaylistManager` notifying a playlist widget).
+- Gio.SimpleAction bindings are used for actions that require user interaction, such as playing music. These bind UI elements with handler methods in the background logic.
 
-This describes the lifecycle of a single piece of content.
+The separation between data handling and presentation is maintained by using signals to communicate changes from models or services back down through custom widgets until they reach the appropriate handlers responsible for updating the GUI accordingly.
 
-**Step 1: Upload & Trigger**
-1. Client uploads content $\rightarrow$ **Ingestion Gateway**.
-2. Gateway validates the file and generates a unique `content_id`.
-3. Gateway publishes a message: `{content_id, file_location, content_type}` $\rightarrow$ **Message Queue**.
 
-**Step 2: Orchestration & Processing**
-1. **Content Processor Worker** consumes the message.
-2. Worker updates the DB status: `PENDING_ANALYSIS`.
-3. Worker concurrently triggers specialized analysis jobs:
-    * $\rightarrow$ **Media Analysis Service** (Extracts technical data).
-    * $\rightarrow$ **Transcription Service** (Generates text).
-    * $\rightarrow$ **Feature Extraction Service** (Generates tags/themes).
+**Conclusion:**
 
-**Step 3: Indexing & Finalization**
-1. Once all workers report success, the **Content Processor Worker** aggregates all results.
-2. Worker updates the DB: `READY`.
-3. Worker sends a final payload to the **Search Index** to populate searchable fields.
-4. The **API Gateway** can now query the content via the Search Index.
+This architecture document provides a high-level overview of an application built on GTK4, with Libadwaita styling. It details how components are organized into modules and directories; describes widget hierarchies that may consist of both standard Gtk.Widget subclasses as well as custom classes inheriting from them or GObject.Object for data models.
 
-## 5. Technical Considerations & Improvements
+The signal table outlines the primary event-driven flows within this architecture: signals emitted by widgets upon user interaction, such as button clicks (`button_press_event`), and how these propagate through connected handler methods to update UI elements (e.g., `custom_button_handler()`).
 
-### 5.1 Scalability & Resilience
-* **Horizontal Scaling:** All Worker Services and the Ingestion Gateway must be stateless to allow for easy horizontal scaling based on queue depth.
-* **Idempotency:** Workers must be designed to be idempotent. If a message is processed twice due to a retry mechanism, the system must not corrupt the data (e.g., by using `UPSERT` logic based on `content_id`).
-* **Dead Letter Queue (DLQ):** Implement a DLQ on the Message Queue to capture messages that repeatedly fail processing, preventing them from blocking the entire pipeline.
+Data management is handled via a combination of GTK4 signals for immediate state changes in the GUI components; custom GObject signals or Gio.SimpleAction bindings when more complex interactions with backend services are required. This ensures that data flows smoothly from models through widgets, maintaining separation between business logic and presentation layers.
 
-### 5.2 Data Modeling Refinement
-* **Metadata DB:** Should use a relational model (e.g., PostgreSQL) for transactional integrity of core records, while allowing JSONB fields to store flexible, evolving metadata from the analysis services.
-* **Search Index:** Should be the primary read source for search queries, while the DB remains the source of truth for ownership and billing records.
-
-### 5.3 API Design (Client Interaction)
-* **Endpoint 1: `/upload` (POST):** Accepts file, returns `content_id` and status `PROCESSING`.
-* **Endpoint 2: `/status/{content_id}` (GET):** Returns the current processing status (`PENDING`, `ANALYZING`, `READY`, `FAILED`) and progress percentage.
-* **Endpoint 3: `/search` (GET):** Queries the Search Index using advanced filtering (e.g., `?query=keyword&date_range=last_month&type=video`).
-
-## 6. Implementation Roadmap (Phased Approach)
-
-| Phase | Focus Area | Key Deliverables | Success Criteria |
-| :--- | :--- | :--- | :--- |
-| **Phase 1 (MVP)** | Core Ingestion & Basic Indexing | Ingestion Gateway $\rightarrow$ MQ $\rightarrow$ Media Analysis Service $\rightarrow$ DB/Search Index (Basic Title/Duration). | Successful processing of 10 test files end-to-end. |
-| **Phase 2** | Advanced Analysis Integration | Integrate Transcription Service and Feature Extraction Service. Update Worker Orchestration. | System handles 3 concurrent analysis types successfully. |
-| **Phase 3** | API Polish & Resilience | Implement robust error handling (DLQ). Build out the full API Gateway layer. | System maintains stability under simulated load spikes. |
+The architecture outlined here aims to provide clarity on how an application is structured using GTK4 for desktop applications while ensuring maintainability by keeping concerns separated into distinct modules or classes within the codebase.
