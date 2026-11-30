@@ -4,17 +4,16 @@ import ast
 import importlib.metadata
 import json
 import re
-import subprocess
 import sys
 import tomllib
 from collections import defaultdict
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from crewai import Agent, Crew, Process, Task, LLM
 
 from config import IGNORED_DIRS, llm_config
+from common import get_freshness_tag
 
 TRACKED_EXTENSIONS = {".py"}
 local_llm = LLM(**llm_config)
@@ -23,27 +22,10 @@ local_llm = LLM(**llm_config)
 # ---------------------------------------------------------------------------
 # 1. Extracción Determinista (Git, Fecha, Stack, Archivos, AST, Reglas, Notes)
 # ---------------------------------------------------------------------------
-def _run_cmd(cmd: list[str], cwd: Path) -> str:
-    try:
-        res = subprocess.run(
-            cmd,
-            cwd=cwd,
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=10,
-        )
-        return res.stdout.strip()
-    except Exception:
-        return "unknown"
-
 
 def collect_deterministic_facts(project_root: Path) -> dict[str, Any]:
     root = project_root.resolve()
-    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    git_commit = _run_cmd(["git", "rev-parse", "--short", "HEAD"], root)
-    git_branch = _run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"], root)
-    git_recent_commits = _run_cmd(["git", "log", "-n", "20", "--oneline"], root)
+    freshness_tag = get_freshness_tag(root)
 
     # Detección de archivos clave de build / lint / test / flatpak
     detected_configs = {
@@ -202,13 +184,7 @@ def collect_deterministic_facts(project_root: Path) -> dict[str, Any]:
                 tooling_rules[key] = tool_section[key]
 
     return {
-        "project_name": root.name,
-        "root_path": str(root),
-        "generated_at": now_iso,
-        "git_commit": git_commit,
-        "git_branch": git_branch,
-        "git_recent_commits": git_recent_commits,
-        "python_version": sys.version.split()[0],
+        **freshness_tag,
         "detected_configs": detected_configs,
         "flatpak_manifests": flatpak_manifests,
         "installed_versions": installed_versions,
