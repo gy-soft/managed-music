@@ -8,14 +8,12 @@ from typing import Any
 from crewai import Agent, Crew, LLM, Process, Task
 from crewai.tools import tool
 
+from config import base_llm
+
 # ---------------------------------------------------------------------------
 # 1. Configuración del LLM Local (Ollama)
 # ---------------------------------------------------------------------------
-local_llm = LLM(
-    model="ollama/gemma4:e4b",
-    base_url="http://localhost:11434",
-    temperature=0.1,
-)
+local_llm = base_llm
 
 # ---------------------------------------------------------------------------
 # 2. Carga de artefactos AST generados previamente

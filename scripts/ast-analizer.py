@@ -4,14 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-IGNORED_DIRS = {
-    "__pycache__",
-    ".git",
-    ".vscode",
-    "venv",
-    ".ruff_cache",
-    ".pytest_cache",
-}
+from config import IGNORED_DIRS
 
 def _format_args(args: ast.arguments) -> list[str]:
     """Extrae nombres de argumentos de forma legible para agentes."""
