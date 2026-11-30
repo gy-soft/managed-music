@@ -9,8 +9,8 @@ IGNORED_DIRS = {
 }
 
 llm_config = {
-    "model":"ollama/phi4-mini:latest",
+    "model":"ollama/qwen3:4b-instruct",
     "base_url":"http://localhost:11434",
     "temperature":0.1,
-    "context_window_size":128000
+    "context_window_size":250000,
 }

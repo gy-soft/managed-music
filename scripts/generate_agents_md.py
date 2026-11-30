@@ -266,8 +266,8 @@ def generate_hybrid_sections_in_english(facts: dict[str, Any]) -> dict[str, str]
             "1. `### Code Conventions`: Bullet points covering imports, naming, declarative UI (.ui/.blp), "
             "async patterns, error handling, and prefixes derived from `tooling_rules` or code; use "
             "`TODO (manual): ...` where team policy is not verifiable from files.\n"
-            "2. `### Context by Subsystem`: For each entry in `subsystems`, list what files to read and what "
-            "checks/tests to run before modifying that subsystem.\n\n"
+            "2. `### Context by Subsystem`: For each entry in `subsystems`, list what files to read considering"
+            "the local modules it depends on and what checks/tests to run before modifying that subsystem.\n\n"
             f"CONTEXT:\n{context_compact}"
         ),
         expected_output="Two Markdown sections in English: Code Conventions and Context by Subsystem.",
@@ -294,7 +294,7 @@ def generate_hybrid_sections_in_english(facts: dict[str, Any]) -> dict[str, str]
         agents=[analyst_agent, writer_agent],
         tasks=[task_commands_and_files, task_conventions_and_subsystems, task_antipatterns_and_gotchas],
         process=Process.sequential,
-        verbose=False,
+        verbose=True,
     )
     crew.kickoff()
 
