@@ -12,12 +12,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from crewai import Agent, Crew, LLM, Process, Task
+from crewai import Agent, Crew, Process, Task, LLM
 
-from config import IGNORED_DIRS, base_llm
+from config import IGNORED_DIRS, llm_config
 
 TRACKED_EXTENSIONS = {".py"}
-local_llm = base_llm()
+local_llm = LLM(**llm_config)
 
 
 # ---------------------------------------------------------------------------

@@ -8,12 +8,12 @@ from typing import Any
 from crewai import Agent, Crew, LLM, Process, Task
 from crewai.tools import tool
 
-from config import base_llm
+from config import llm_config
 
 # ---------------------------------------------------------------------------
 # 1. Configuración del LLM Local (Ollama)
 # ---------------------------------------------------------------------------
-local_llm = base_llm
+local_llm = LLM(**llm_config)
 
 # ---------------------------------------------------------------------------
 # 2. Carga de artefactos AST generados previamente
