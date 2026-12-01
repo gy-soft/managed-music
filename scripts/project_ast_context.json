@@ -1,0 +1,1451 @@
+{
+  "project_name": "managed-music",
+  "root_path": "/home/alan/code/managed-music",
+  "stats": {
+    "total_modules": 16,
+    "total_classes": 7,
+    "total_functions": 31,
+    "parse_errors": 0
+  },
+  "classes": [
+    {
+      "file": "src/events.py",
+      "class": "EventBus",
+      "inherit_from": [],
+      "methods": [
+        "__init__",
+        "subscribe",
+        "unsubscribe",
+        "publish"
+      ],
+      "method_details": [
+        {
+          "name": "__init__",
+          "async": false,
+          "args": [
+            "self"
+          ],
+          "docstring": null,
+          "line": 2
+        },
+        {
+          "name": "subscribe",
+          "async": false,
+          "args": [
+            "self",
+            "event_name",
+            "callback"
+          ],
+          "docstring": null,
+          "line": 5
+        },
+        {
+          "name": "unsubscribe",
+          "async": false,
+          "args": [
+            "self",
+            "event_name",
+            "callback"
+          ],
+          "docstring": null,
+          "line": 9
+        },
+        {
+          "name": "publish",
+          "async": false,
+          "args": [
+            "self",
+            "event_name",
+            "**payload"
+          ],
+          "docstring": null,
+          "line": 14
+        }
+      ],
+      "docstring": null,
+      "line": 1
+    },
+    {
+      "file": "src/file_management.py",
+      "class": "FileManager",
+      "inherit_from": [
+        "GObject.Object"
+      ],
+      "methods": [
+        "__init__",
+        "setup_ui",
+        "on_drop",
+        "on_add_button_clicked",
+        "choose_file",
+        "handle_file",
+        "handle_files"
+      ],
+      "method_details": [
+        {
+          "name": "__init__",
+          "async": false,
+          "args": [
+            "self",
+            "box"
+          ],
+          "docstring": null,
+          "line": 12
+        },
+        {
+          "name": "setup_ui",
+          "async": false,
+          "args": [
+            "self"
+          ],
+          "docstring": null,
+          "line": 17
+        },
+        {
+          "name": "on_drop",
+          "async": false,
+          "args": [
+            "self",
+            "target",
+            "value",
+            "x",
+            "y"
+          ],
+          "docstring": null,
+          "line": 35
+        },
+        {
+          "name": "on_add_button_clicked",
+          "async": false,
+          "args": [
+            "self",
+            "button"
+          ],
+          "docstring": null,
+          "line": 42
+        },
+        {
+          "name": "choose_file",
+          "async": false,
+          "args": [
+            "self",
+            "parent_window"
+          ],
+          "docstring": null,
+          "line": 45
+        },
+        {
+          "name": "handle_file",
+          "async": false,
+          "args": [
+            "self",
+            "file"
+          ],
+          "docstring": null,
+          "line": 64
+        },
+        {
+          "name": "handle_files",
+          "async": false,
+          "args": [
+            "self",
+            "files"
+          ],
+          "docstring": null,
+          "line": 81
+        }
+      ],
+      "docstring": null,
+      "line": 6
+    },
+    {
+      "file": "src/models.py",
+      "class": "Song",
+      "inherit_from": [
+        "GObject.Object"
+      ],
+      "methods": [
+        "__init__"
+      ],
+      "method_details": [
+        {
+          "name": "__init__",
+          "async": false,
+          "args": [
+            "self",
+            "id",
+            "input_id",
+            "artist",
+            "album",
+            "title",
+            "tracknumber",
+            "genre"
+          ],
+          "docstring": null,
+          "line": 13
+        }
+      ],
+      "docstring": null,
+      "line": 4
+    },
+    {
+      "file": "src/models.py",
+      "class": "Tags",
+      "inherit_from": [],
+      "methods": [
+        "__init__"
+      ],
+      "method_details": [
+        {
+          "name": "__init__",
+          "async": false,
+          "args": [
+            "self",
+            "id",
+            "title",
+            "artist",
+            "album",
+            "date",
+            "genre",
+            "tracknumber",
+            "**kwargs"
+          ],
+          "docstring": null,
+          "line": 18
+        }
+      ],
+      "docstring": null,
+      "line": 17
+    },
+    {
+      "file": "src/models.py",
+      "class": "CueTags",
+      "inherit_from": [
+        "Tags"
+      ],
+      "methods": [
+        "__init__"
+      ],
+      "method_details": [
+        {
+          "name": "__init__",
+          "async": false,
+          "args": [
+            "self",
+            "ss",
+            "to",
+            "**kwargs"
+          ],
+          "docstring": null,
+          "line": 31
+        }
+      ],
+      "docstring": null,
+      "line": 30
+    },
+    {
+      "file": "src/music_library.py",
+      "class": "MusicLibrary",
+      "inherit_from": [
+        "GObject.Object"
+      ],
+      "methods": [
+        "__init__",
+        "setup_ui",
+        "on_right_click",
+        "match_song",
+        "artist_gesture_handler",
+        "on_artist_clicked",
+        "on_artist_double_clicked",
+        "album_gesture_handler",
+        "on_album_clicked",
+        "on_album_double_clicked",
+        "on_row_activated",
+        "refresh_store",
+        "update_album_list"
+      ],
+      "method_details": [
+        {
+          "name": "__init__",
+          "async": false,
+          "args": [
+            "self",
+            "box",
+            "event_bus"
+          ],
+          "docstring": null,
+          "line": 19
+        },
+        {
+          "name": "setup_ui",
+          "async": false,
+          "args": [
+            "self"
+          ],
+          "docstring": null,
+          "line": 36
+        },
+        {
+          "name": "on_right_click",
+          "async": false,
+          "args": [
+            "self",
+            "gesture",
+            "n_clicks",
+            "x",
+            "y"
+          ],
+          "docstring": null,
+          "line": 142
+        },
+        {
+          "name": "match_song",
+          "async": false,
+          "args": [
+            "self",
+            "item"
+          ],
+          "docstring": null,
+          "line": 163
+        },
+        {
+          "name": "artist_gesture_handler",
+          "async": false,
+          "args": [
+            "self",
+            "gesture",
+            "n_clicks",
+            "x",
+            "y"
+          ],
+          "docstring": null,
+          "line": 172
+        },
+        {
+          "name": "on_artist_clicked",
+          "async": false,
+          "args": [
+            "self",
+            "row"
+          ],
+          "docstring": null,
+          "line": 182
+        },
+        {
+          "name": "on_artist_double_clicked",
+          "async": false,
+          "args": [
+            "self",
+            "row"
+          ],
+          "docstring": null,
+          "line": 198
+        },
+        {
+          "name": "album_gesture_handler",
+          "async": false,
+          "args": [
+            "self",
+            "gesture",
+            "n_clicks",
+            "x",
+            "y"
+          ],
+          "docstring": null,
+          "line": 217
+        },
+        {
+          "name": "on_album_clicked",
+          "async": false,
+          "args": [
+            "self",
+            "row"
+          ],
+          "docstring": null,
+          "line": 227
+        },
+        {
+          "name": "on_album_double_clicked",
+          "async": false,
+          "args": [
+            "self",
+            "row"
+          ],
+          "docstring": null,
+          "line": 234
+        },
+        {
+          "name": "on_row_activated",
+          "async": false,
+          "args": [
+            "self",
+            "column_view",
+            "position"
+          ],
+          "docstring": null,
+          "line": 252
+        },
+        {
+          "name": "refresh_store",
+          "async": false,
+          "args": [
+            "self"
+          ],
+          "docstring": null,
+          "line": 263
+        },
+        {
+          "name": "update_album_list",
+          "async": false,
+          "args": [
+            "self"
+          ],
+          "docstring": null,
+          "line": 288
+        }
+      ],
+      "docstring": null,
+      "line": 18
+    },
+    {
+      "file": "src/playlist_manager.py",
+      "class": "PlaylistManager",
+      "inherit_from": [
+        "GObject.Object"
+      ],
+      "methods": [
+        "__init__",
+        "setup_ui",
+        "refresh_playlists",
+        "get_selected_playlist_id",
+        "on_song_requested_add_to_playlist",
+        "on_add_button_clicked",
+        "on_subs_button_clicked"
+      ],
+      "method_details": [
+        {
+          "name": "__init__",
+          "async": false,
+          "args": [
+            "self",
+            "box",
+            "event_bus"
+          ],
+          "docstring": null,
+          "line": 13
+        },
+        {
+          "name": "setup_ui",
+          "async": false,
+          "args": [
+            "self"
+          ],
+          "docstring": null,
+          "line": 20
+        },
+        {
+          "name": "refresh_playlists",
+          "async": false,
+          "args": [
+            "self"
+          ],
+          "docstring": null,
+          "line": 42
+        },
+        {
+          "name": "get_selected_playlist_id",
+          "async": false,
+          "args": [
+            "self"
+          ],
+          "docstring": null,
+          "line": 58
+        },
+        {
+          "name": "on_song_requested_add_to_playlist",
+          "async": false,
+          "args": [
+            "self",
+            "song_id"
+          ],
+          "docstring": null,
+          "line": 65
+        },
+        {
+          "name": "on_add_button_clicked",
+          "async": false,
+          "args": [
+            "self",
+            "button"
+          ],
+          "docstring": null,
+          "line": 70
+        },
+        {
+          "name": "on_subs_button_clicked",
+          "async": false,
+          "args": [
+            "self",
+            "button"
+          ],
+          "docstring": null,
+          "line": 84
+        }
+      ],
+      "docstring": null,
+      "line": 12
+    }
+  ],
+  "modules": [
+    {
+      "file": "src/data/files_repo.py",
+      "module_docstring": null,
+      "imports": [
+        "from turso import Connection, Cursor",
+        "from data.repo_common import _open_connection",
+        "from models import CueTags, Tags",
+        "from utils.music import get_cue_flac, get_sample_rate",
+        "from utils.paths import full_path",
+        "from utils.tags import extract_cue_tags, extract_flac_tags"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "add_output_file",
+          "async": false,
+          "args": [
+            "id",
+            "tags",
+            "cursor"
+          ],
+          "docstring": null,
+          "line": 10
+        },
+        {
+          "name": "add_output_file_cue",
+          "async": false,
+          "args": [
+            "id",
+            "tags",
+            "cursor"
+          ],
+          "docstring": null,
+          "line": 27
+        },
+        {
+          "name": "add_flac_file",
+          "async": false,
+          "args": [
+            "path",
+            "connection",
+            "cursor"
+          ],
+          "docstring": null,
+          "line": 46
+        },
+        {
+          "name": "add_m3u_file",
+          "async": false,
+          "args": [
+            "path"
+          ],
+          "docstring": null,
+          "line": 82
+        },
+        {
+          "name": "add_cue_file",
+          "async": false,
+          "args": [
+            "path"
+          ],
+          "docstring": null,
+          "line": 103
+        }
+      ]
+    },
+    {
+      "file": "src/data/library_repo.py",
+      "module_docstring": null,
+      "imports": [
+        "from data.repo_common import _open_connection"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "get_all_files",
+          "async": false,
+          "args": [],
+          "docstring": null,
+          "line": 4
+        },
+        {
+          "name": "get_all_artist",
+          "async": false,
+          "args": [],
+          "docstring": null,
+          "line": 19
+        },
+        {
+          "name": "get_albums",
+          "async": false,
+          "args": [
+            "artist"
+          ],
+          "docstring": null,
+          "line": 37
+        },
+        {
+          "name": "get_url",
+          "async": false,
+          "args": [
+            "id"
+          ],
+          "docstring": null,
+          "line": 67
+        },
+        {
+          "name": "update_artist",
+          "async": false,
+          "args": [
+            "old_artist",
+            "new_artist"
+          ],
+          "docstring": null,
+          "line": 82
+        },
+        {
+          "name": "update_album",
+          "async": false,
+          "args": [
+            "old_album",
+            "new_album"
+          ],
+          "docstring": null,
+          "line": 95
+        }
+      ]
+    },
+    {
+      "file": "src/data/playlists_repo.py",
+      "module_docstring": null,
+      "imports": [
+        "from data.repo_common import _open_connection"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "get_playlists",
+          "async": false,
+          "args": [],
+          "docstring": null,
+          "line": 4
+        },
+        {
+          "name": "add_playlist",
+          "async": false,
+          "args": [
+            "name"
+          ],
+          "docstring": null,
+          "line": 18
+        },
+        {
+          "name": "remove_playlist",
+          "async": false,
+          "args": [
+            "id"
+          ],
+          "docstring": null,
+          "line": 30
+        },
+        {
+          "name": "add_song_to_playlist",
+          "async": false,
+          "args": [
+            "playlist_id",
+            "file_id"
+          ],
+          "docstring": null,
+          "line": 42
+        },
+        {
+          "name": "get_playlist_songs",
+          "async": false,
+          "args": [
+            "id"
+          ],
+          "docstring": null,
+          "line": 54
+        }
+      ]
+    },
+    {
+      "file": "src/data/repo_common.py",
+      "module_docstring": null,
+      "imports": [
+        "turso",
+        "from turso import Connection, Cursor"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "init_db",
+          "async": false,
+          "args": [],
+          "docstring": null,
+          "line": 6
+        },
+        {
+          "name": "_open_connection",
+          "async": false,
+          "args": [],
+          "docstring": null,
+          "line": 54
+        }
+      ]
+    },
+    {
+      "file": "src/events.py",
+      "module_docstring": null,
+      "imports": [],
+      "classes": [
+        {
+          "file": "src/events.py",
+          "class": "EventBus",
+          "inherit_from": [],
+          "methods": [
+            "__init__",
+            "subscribe",
+            "unsubscribe",
+            "publish"
+          ],
+          "method_details": [
+            {
+              "name": "__init__",
+              "async": false,
+              "args": [
+                "self"
+              ],
+              "docstring": null,
+              "line": 2
+            },
+            {
+              "name": "subscribe",
+              "async": false,
+              "args": [
+                "self",
+                "event_name",
+                "callback"
+              ],
+              "docstring": null,
+              "line": 5
+            },
+            {
+              "name": "unsubscribe",
+              "async": false,
+              "args": [
+                "self",
+                "event_name",
+                "callback"
+              ],
+              "docstring": null,
+              "line": 9
+            },
+            {
+              "name": "publish",
+              "async": false,
+              "args": [
+                "self",
+                "event_name",
+                "**payload"
+              ],
+              "docstring": null,
+              "line": 14
+            }
+          ],
+          "docstring": null,
+          "line": 1
+        }
+      ],
+      "functions": []
+    },
+    {
+      "file": "src/file_management.py",
+      "module_docstring": null,
+      "imports": [
+        "from gi.repository import Gdk, Gio, GObject, Gtk",
+        "from data.files_repo import add_cue_file, add_flac_file, add_m3u_file"
+      ],
+      "classes": [
+        {
+          "file": "src/file_management.py",
+          "class": "FileManager",
+          "inherit_from": [
+            "GObject.Object"
+          ],
+          "methods": [
+            "__init__",
+            "setup_ui",
+            "on_drop",
+            "on_add_button_clicked",
+            "choose_file",
+            "handle_file",
+            "handle_files"
+          ],
+          "method_details": [
+            {
+              "name": "__init__",
+              "async": false,
+              "args": [
+                "self",
+                "box"
+              ],
+              "docstring": null,
+              "line": 12
+            },
+            {
+              "name": "setup_ui",
+              "async": false,
+              "args": [
+                "self"
+              ],
+              "docstring": null,
+              "line": 17
+            },
+            {
+              "name": "on_drop",
+              "async": false,
+              "args": [
+                "self",
+                "target",
+                "value",
+                "x",
+                "y"
+              ],
+              "docstring": null,
+              "line": 35
+            },
+            {
+              "name": "on_add_button_clicked",
+              "async": false,
+              "args": [
+                "self",
+                "button"
+              ],
+              "docstring": null,
+              "line": 42
+            },
+            {
+              "name": "choose_file",
+              "async": false,
+              "args": [
+                "self",
+                "parent_window"
+              ],
+              "docstring": null,
+              "line": 45
+            },
+            {
+              "name": "handle_file",
+              "async": false,
+              "args": [
+                "self",
+                "file"
+              ],
+              "docstring": null,
+              "line": 64
+            },
+            {
+              "name": "handle_files",
+              "async": false,
+              "args": [
+                "self",
+                "files"
+              ],
+              "docstring": null,
+              "line": 81
+            }
+          ],
+          "docstring": null,
+          "line": 6
+        }
+      ],
+      "functions": []
+    },
+    {
+      "file": "src/main.py",
+      "module_docstring": null,
+      "imports": [
+        "sys",
+        "gi",
+        "from gi.repository import Gtk",
+        "from data.repo_common import init_db",
+        "from events import EventBus",
+        "from file_management import FileManager",
+        "from music_library import MusicLibrary",
+        "from playlist_manager import PlaylistManager"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "on_activate",
+          "async": false,
+          "args": [
+            "app"
+          ],
+          "docstring": null,
+          "line": 15
+        }
+      ]
+    },
+    {
+      "file": "src/models.py",
+      "module_docstring": null,
+      "imports": [
+        "from gi.repository import GObject"
+      ],
+      "classes": [
+        {
+          "file": "src/models.py",
+          "class": "Song",
+          "inherit_from": [
+            "GObject.Object"
+          ],
+          "methods": [
+            "__init__"
+          ],
+          "method_details": [
+            {
+              "name": "__init__",
+              "async": false,
+              "args": [
+                "self",
+                "id",
+                "input_id",
+                "artist",
+                "album",
+                "title",
+                "tracknumber",
+                "genre"
+              ],
+              "docstring": null,
+              "line": 13
+            }
+          ],
+          "docstring": null,
+          "line": 4
+        },
+        {
+          "file": "src/models.py",
+          "class": "Tags",
+          "inherit_from": [],
+          "methods": [
+            "__init__"
+          ],
+          "method_details": [
+            {
+              "name": "__init__",
+              "async": false,
+              "args": [
+                "self",
+                "id",
+                "title",
+                "artist",
+                "album",
+                "date",
+                "genre",
+                "tracknumber",
+                "**kwargs"
+              ],
+              "docstring": null,
+              "line": 18
+            }
+          ],
+          "docstring": null,
+          "line": 17
+        },
+        {
+          "file": "src/models.py",
+          "class": "CueTags",
+          "inherit_from": [
+            "Tags"
+          ],
+          "methods": [
+            "__init__"
+          ],
+          "method_details": [
+            {
+              "name": "__init__",
+              "async": false,
+              "args": [
+                "self",
+                "ss",
+                "to",
+                "**kwargs"
+              ],
+              "docstring": null,
+              "line": 31
+            }
+          ],
+          "docstring": null,
+          "line": 30
+        }
+      ],
+      "functions": []
+    },
+    {
+      "file": "src/music_library.py",
+      "module_docstring": null,
+      "imports": [
+        "gi",
+        "from gi.repository import Gdk, Gio, GObject, Gtk",
+        "from data.library_repo import get_albums, get_all_artist, get_all_files, get_url, update_album, update_artist",
+        "from models import Song",
+        "from widgets import build_click_gesture, build_text_entry_dialog"
+      ],
+      "classes": [
+        {
+          "file": "src/music_library.py",
+          "class": "MusicLibrary",
+          "inherit_from": [
+            "GObject.Object"
+          ],
+          "methods": [
+            "__init__",
+            "setup_ui",
+            "on_right_click",
+            "match_song",
+            "artist_gesture_handler",
+            "on_artist_clicked",
+            "on_artist_double_clicked",
+            "album_gesture_handler",
+            "on_album_clicked",
+            "on_album_double_clicked",
+            "on_row_activated",
+            "refresh_store",
+            "update_album_list"
+          ],
+          "method_details": [
+            {
+              "name": "__init__",
+              "async": false,
+              "args": [
+                "self",
+                "box",
+                "event_bus"
+              ],
+              "docstring": null,
+              "line": 19
+            },
+            {
+              "name": "setup_ui",
+              "async": false,
+              "args": [
+                "self"
+              ],
+              "docstring": null,
+              "line": 36
+            },
+            {
+              "name": "on_right_click",
+              "async": false,
+              "args": [
+                "self",
+                "gesture",
+                "n_clicks",
+                "x",
+                "y"
+              ],
+              "docstring": null,
+              "line": 142
+            },
+            {
+              "name": "match_song",
+              "async": false,
+              "args": [
+                "self",
+                "item"
+              ],
+              "docstring": null,
+              "line": 163
+            },
+            {
+              "name": "artist_gesture_handler",
+              "async": false,
+              "args": [
+                "self",
+                "gesture",
+                "n_clicks",
+                "x",
+                "y"
+              ],
+              "docstring": null,
+              "line": 172
+            },
+            {
+              "name": "on_artist_clicked",
+              "async": false,
+              "args": [
+                "self",
+                "row"
+              ],
+              "docstring": null,
+              "line": 182
+            },
+            {
+              "name": "on_artist_double_clicked",
+              "async": false,
+              "args": [
+                "self",
+                "row"
+              ],
+              "docstring": null,
+              "line": 198
+            },
+            {
+              "name": "album_gesture_handler",
+              "async": false,
+              "args": [
+                "self",
+                "gesture",
+                "n_clicks",
+                "x",
+                "y"
+              ],
+              "docstring": null,
+              "line": 217
+            },
+            {
+              "name": "on_album_clicked",
+              "async": false,
+              "args": [
+                "self",
+                "row"
+              ],
+              "docstring": null,
+              "line": 227
+            },
+            {
+              "name": "on_album_double_clicked",
+              "async": false,
+              "args": [
+                "self",
+                "row"
+              ],
+              "docstring": null,
+              "line": 234
+            },
+            {
+              "name": "on_row_activated",
+              "async": false,
+              "args": [
+                "self",
+                "column_view",
+                "position"
+              ],
+              "docstring": null,
+              "line": 252
+            },
+            {
+              "name": "refresh_store",
+              "async": false,
+              "args": [
+                "self"
+              ],
+              "docstring": null,
+              "line": 263
+            },
+            {
+              "name": "update_album_list",
+              "async": false,
+              "args": [
+                "self"
+              ],
+              "docstring": null,
+              "line": 288
+            }
+          ],
+          "docstring": null,
+          "line": 18
+        }
+      ],
+      "functions": []
+    },
+    {
+      "file": "src/playlist_manager.py",
+      "module_docstring": null,
+      "imports": [
+        "from gi.repository import GObject, Gtk",
+        "from data.playlists_repo import add_playlist, add_song_to_playlist, get_playlists, remove_playlist",
+        "from widgets import build_confirm_dialog, build_text_entry_dialog"
+      ],
+      "classes": [
+        {
+          "file": "src/playlist_manager.py",
+          "class": "PlaylistManager",
+          "inherit_from": [
+            "GObject.Object"
+          ],
+          "methods": [
+            "__init__",
+            "setup_ui",
+            "refresh_playlists",
+            "get_selected_playlist_id",
+            "on_song_requested_add_to_playlist",
+            "on_add_button_clicked",
+            "on_subs_button_clicked"
+          ],
+          "method_details": [
+            {
+              "name": "__init__",
+              "async": false,
+              "args": [
+                "self",
+                "box",
+                "event_bus"
+              ],
+              "docstring": null,
+              "line": 13
+            },
+            {
+              "name": "setup_ui",
+              "async": false,
+              "args": [
+                "self"
+              ],
+              "docstring": null,
+              "line": 20
+            },
+            {
+              "name": "refresh_playlists",
+              "async": false,
+              "args": [
+                "self"
+              ],
+              "docstring": null,
+              "line": 42
+            },
+            {
+              "name": "get_selected_playlist_id",
+              "async": false,
+              "args": [
+                "self"
+              ],
+              "docstring": null,
+              "line": 58
+            },
+            {
+              "name": "on_song_requested_add_to_playlist",
+              "async": false,
+              "args": [
+                "self",
+                "song_id"
+              ],
+              "docstring": null,
+              "line": 65
+            },
+            {
+              "name": "on_add_button_clicked",
+              "async": false,
+              "args": [
+                "self",
+                "button"
+              ],
+              "docstring": null,
+              "line": 70
+            },
+            {
+              "name": "on_subs_button_clicked",
+              "async": false,
+              "args": [
+                "self",
+                "button"
+              ],
+              "docstring": null,
+              "line": 84
+            }
+          ],
+          "docstring": null,
+          "line": 12
+        }
+      ],
+      "functions": []
+    },
+    {
+      "file": "src/utils/music.py",
+      "module_docstring": null,
+      "imports": [
+        "os",
+        "ffmpeg"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "get_sample_rate",
+          "async": false,
+          "args": [
+            "path"
+          ],
+          "docstring": null,
+          "line": 7
+        },
+        {
+          "name": "get_cue_flac",
+          "async": false,
+          "args": [
+            "path"
+          ],
+          "docstring": null,
+          "line": 18
+        }
+      ]
+    },
+    {
+      "file": "src/utils/paths.py",
+      "module_docstring": null,
+      "imports": [
+        "from pathlib import Path"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "cleanup_path",
+          "async": false,
+          "args": [
+            "path"
+          ],
+          "docstring": null,
+          "line": 4
+        },
+        {
+          "name": "full_path",
+          "async": false,
+          "args": [
+            "m3u",
+            "flac"
+          ],
+          "docstring": null,
+          "line": 9
+        }
+      ]
+    },
+    {
+      "file": "src/utils/tags.py",
+      "module_docstring": null,
+      "imports": [
+        "re",
+        "from mutagen.flac import FLAC",
+        "from models import CueTags, Tags"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "extract_tag",
+          "async": false,
+          "args": [
+            "audio",
+            "tag_name"
+          ],
+          "docstring": null,
+          "line": 8
+        },
+        {
+          "name": "extract_flac_tags",
+          "async": false,
+          "args": [
+            "path"
+          ],
+          "docstring": null,
+          "line": 16
+        },
+        {
+          "name": "extract_cue_tags",
+          "async": false,
+          "args": [
+            "path"
+          ],
+          "docstring": null,
+          "line": 32
+        }
+      ]
+    },
+    {
+      "file": "src/widgets.py",
+      "module_docstring": null,
+      "imports": [
+        "gi",
+        "from gi.repository import Gtk"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "build_text_entry_dialog",
+          "async": false,
+          "args": [
+            "parent",
+            "title",
+            "text"
+          ],
+          "docstring": null,
+          "line": 7
+        },
+        {
+          "name": "build_confirm_dialog",
+          "async": false,
+          "args": [
+            "parent",
+            "title",
+            "text"
+          ],
+          "docstring": null,
+          "line": 33
+        },
+        {
+          "name": "build_click_gesture",
+          "async": false,
+          "args": [
+            "handler"
+          ],
+          "docstring": null,
+          "line": 48
+        }
+      ]
+    },
+    {
+      "file": "test/test_event_bus.py",
+      "module_docstring": null,
+      "imports": [
+        "from events import EventBus"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "test_event_bus_delivers_payload_to_subscribers",
+          "async": false,
+          "args": [],
+          "docstring": null,
+          "line": 4
+        }
+      ]
+    },
+    {
+      "file": "test/utils/test_tags.py",
+      "module_docstring": null,
+      "imports": [
+        "from utils.tags import extract_cue_tags"
+      ],
+      "classes": [],
+      "functions": [
+        {
+          "name": "test_extract_cue_tags_parsing",
+          "async": false,
+          "args": [
+            "tmp_path"
+          ],
+          "docstring": null,
+          "line": 4
+        }
+      ]
+    }
+  ],
+  "parse_errors": []
+}
