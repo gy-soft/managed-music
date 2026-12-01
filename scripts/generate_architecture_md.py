@@ -18,8 +18,8 @@ local_llm = LLM(**llm_config)
 # ---------------------------------------------------------------------------
 # 2. Carga de artefactos AST generados previamente
 # ---------------------------------------------------------------------------
-AST_JSON_PATH = Path("project_ast_context.json")
-AST_MD_PATH = Path("project_ast_context.md")
+AST_JSON_PATH = Path("scripts/project_ast_context.json")
+AST_MD_PATH = Path("scripts/project_ast_context.md")
 
 if not AST_JSON_PATH.exists() or not AST_MD_PATH.exists():
     raise FileNotFoundError(

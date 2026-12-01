@@ -1,7 +1,7 @@
 # Project Structure: managed-music
-- **Modules analized:** 17
+- **Modules analized:** 16
 - **Total classes:** 7
-- **Total functions top-level:** 36
+- **Total functions top-level:** 31
 
 ## Clases Detected
 - **`EventBus`** (`src/events.py:1`) | Hereda de: `object` | Métodos: `__init__, subscribe, unsubscribe, publish` | Resumen: Sin docstring
@@ -13,10 +13,6 @@
 - **`PlaylistManager`** (`src/playlist_manager.py:12`) | Hereda de: `GObject.Object` | Métodos: `__init__, setup_ui, refresh_playlists, get_selected_playlist_id, on_song_requested_add_to_playlist, on_add_button_clicked, on_subs_button_clicked` | Resumen: Sin docstring
 
 ## Detail per Module
-### `scripts/ast-analizer.py`
-- Key imports: `ast`, `json`, `from pathlib import Path`, `from typing import Any`
-- Functions: `_format_args(args)`, `extract_classes(file)`, `extract_module_summary(file, project_root)`, `analyze_project(project_path, extra_ignored_dirs)`, `build_agent_context_markdown(analysis, max_chars)`
-
 ### `src/data/files_repo.py`
 - Key imports: `from turso import Connection, Cursor`, `from data.repo_common import _open_connection`, `from models import CueTags, Tags`, `from utils.music import get_cue_flac, get_sample_rate`, `from utils.paths import full_path`, `from utils.tags import extract_cue_tags, extract_flac_tags`
 - Functions: `add_output_file(id, tags, cursor)`, `add_output_file_cue(id, tags, cursor)`, `add_flac_file(path, connection, cursor)`, `add_m3u_file(path)`, `add_cue_file(path)`

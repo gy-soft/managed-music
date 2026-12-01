@@ -2,9 +2,9 @@
   "project_name": "managed-music",
   "root_path": "/home/alan/code/managed-music",
   "stats": {
-    "total_modules": 17,
+    "total_modules": 16,
     "total_classes": 7,
-    "total_functions": 36,
+    "total_functions": 31,
     "parse_errors": 0
   },
   "classes": [
@@ -496,67 +496,6 @@
     }
   ],
   "modules": [
-    {
-      "file": "scripts/ast-analizer.py",
-      "module_docstring": null,
-      "imports": [
-        "ast",
-        "json",
-        "from pathlib import Path",
-        "from typing import Any"
-      ],
-      "classes": [],
-      "functions": [
-        {
-          "name": "_format_args",
-          "async": false,
-          "args": [
-            "args"
-          ],
-          "docstring": "Extrae nombres de argumentos de forma legible para agentes.",
-          "line": 16
-        },
-        {
-          "name": "extract_classes",
-          "async": false,
-          "args": [
-            "file"
-          ],
-          "docstring": "Extrae clases, herencia, métodos y docstrings de un archivo Python.",
-          "line": 33
-        },
-        {
-          "name": "extract_module_summary",
-          "async": false,
-          "args": [
-            "file",
-            "project_root"
-          ],
-          "docstring": "Analiza un archivo completo: clases, funciones top-level e imports.",
-          "line": 66
-        },
-        {
-          "name": "analyze_project",
-          "async": false,
-          "args": [
-            "project_path",
-            "extra_ignored_dirs"
-          ],
-          "docstring": "Recorre el proyecto y construye un mapa estructural completo.",
-          "line": 104
-        },
-        {
-          "name": "build_agent_context_markdown",
-          "async": false,
-          "args": [
-            "analysis",
-            "max_chars"
-          ],
-          "docstring": "Convierte el análisis AST en un resumen Markdown compacto para LLMs/agentes.",
-          "line": 151
-        }
-      ]
-    },
     {
       "file": "src/data/files_repo.py",
       "module_docstring": null,

@@ -183,11 +183,11 @@ def build_agent_context_markdown(analysis: dict[str, Any], max_chars: int = 2400
 
 if __name__ == "__main__":
     report = analyze_project(".")
-    Path("project_ast_context.json").write_text(
+    Path("scripts/project_ast_context.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
-    Path("project_ast_context.md").write_text(
+    Path("scripts/project_ast_context.md").write_text(
         build_agent_context_markdown(report),
         encoding="utf-8",
     )
